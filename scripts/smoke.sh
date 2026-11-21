@@ -3953,7 +3953,7 @@ else failc "test-command" "$tc_fail"; fi
 # gate-as-software/REQ-12 gate-as-software/REQ-13 gate-as-software/REQ-14 gate-as-software/REQ-15
 # gate-as-software/REQ-16 gate-as-software/REQ-17 gate-as-software/REQ-18 gate-as-software/REQ-19
 # gate-as-software/REQ-20 gate-as-software/REQ-21 gate-as-software/REQ-22 gate-as-software/REQ-23
-# tests-worth-having/REQ-43
+# tests-worth-having/REQ-43 sixth-run/REQ-12
 SK="$WORK/sck"; mkdir -p "$SK/base" "$SK/tmp" "$SK/tmp-h" "$SK/bin"
 (cd "$SK/base" && bash "$COPY/evals/reviewer/all-met/fixture.sh" >/dev/null 2>&1)
 printf '#!/bin/sh\necho called >> "%s"\n' "$SK/claude.log" > "$SK/bin/claude"; chmod +x "$SK/bin/claude"
@@ -4050,10 +4050,25 @@ cp -R "$SK/base" "$SK/l"; sk_run "$SK/l" refunds base
 sk_run "$SK/l" refunds base --test "sh -c 'exit 0'"
 [ "$(sed -n '$p' "$sk_ev" 2>/dev/null)" = "Not run, a suggestion: sh \"<plugin root>/scripts/red-check.sh\" . refunds base --test 'sh -c '\\''exit 0'\\'''" ] \
   || sk_fail="$sk_fail [l: a test command that holds a quote: $(sed -n '$p' "$sk_ev" 2>/dev/null)]"
+# m. under step 2's result line, "Ran the change:" and each commit on base..HEAD stamped
+# "Verified: ran (…)", as <short sha> <trailer value>; with none, one line that says so. A
+# stamp of another kind is not listed, and neither case changes a result (sixth-run/REQ-12)
+sk_step2() { awk '/^### 2\. /{p=1; next} /^### /{p=0} p' "$sk_ev" 2>/dev/null; }
+cp -R "$SK/base" "$SK/m1"; sk_run "$SK/m1" refunds base --test "$SK_T"
+[ "$sk_rc" -eq 0 ] && sk_has '2 PASS' \
+   && [ "$(sk_step2 | sed -n '/^result: /{n;p;}')" = 'Ran the change: no commit on this branch is stamped "Verified: ran".' ] \
+  || sk_fail="$sk_fail [m: no stamp: exit $sk_rc, step 2 reads: $(sk_step2 | tail -3 | tr '\n' '|')]"
+cp -R "$SK/base" "$SK/m2"
+(cd "$SK/m2" && git -c user.email=s@s -c user.name=s commit -q --allow-empty -m 'test: the refund suite' -m 'Verified: tests (python3 -m unittest -> exit 0)' \
+  && git -c user.email=s@s -c user.name=s commit -q --allow-empty -m 'feat: refunds answer' -m 'Verified: ran (RAN 200 /health)')
+sk_m2=$(cd "$SK/m2" && git rev-parse --short HEAD); sk_run "$SK/m2" refunds base --test "$SK_T"
+[ "$sk_rc" -eq 0 ] && sk_has '2 PASS' \
+   && [ "$(sk_step2 | sed -n '/^result: /,$p' | sed 1d | grep -v '^$' | tr '\n' '|')" = "Ran the change:|$sk_m2 ran (RAN 200 /health)|" ] \
+  || sk_fail="$sk_fail [m: one ran stamp: exit $sk_rc, step 2 reads: $(sk_step2 | tail -3 | tr '\n' '|')]"
 # k. no model was started, and the script is clean under sh -n
 [ ! -s "$SK/claude.log" ] || sk_fail="$sk_fail [k: claude was called $(grep -c . "$SK/claude.log") time(s)]"
 sh -n "$SKS" 2>/dev/null || sk_fail="$sk_fail [k: sh -n reports a syntax error]"
-if [ -z "$sk_fail" ]; then pass "ship-check (six blocks in order on a finished feature; an unticked task, a dirty tree, a failing or unknown test command and a fired decision each fail their own step; migrations are listed; a scratch directory for each run; --clean removes only its own; the evidence ends with the red-check.sh command, not run; no claude)"
+if [ -z "$sk_fail" ]; then pass "ship-check (six blocks in order on a finished feature; an unticked task, a dirty tree, a failing or unknown test command and a fired decision each fail their own step; migrations are listed; step 2 quotes each commit stamped Verified: ran, or says there is none; a scratch directory for each run; --clean removes only its own; the evidence ends with the red-check.sh command, not run; no claude)"
 else failc "ship-check" "$sk_fail"; fi
 
 # 108. release-check: a READY report is tied to a commit. For each shipped spec,

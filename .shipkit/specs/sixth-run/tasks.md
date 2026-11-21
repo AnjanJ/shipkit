@@ -19,11 +19,11 @@ numbers-as-data T9 and misses-to-checks T15 (in T-REL).
   - Test: `sh plugins/shipkit/scripts/spec-check.sh . sixth-run --as-open` → 0 gaps; `sh plugins/shipkit/scripts/decision-check.sh . --run` → no FIRED or ERROR; `bash scripts/lint.sh` → 0/0; every `shall` read against rule 27
   - After: none
   - Done when: 0 gaps; lint 0/0; the owner's approval of the requirements and the design in the thread; stamped at `cdbb6f5`, `Status: open`; `sh scripts/smoke.sh --no-model </dev/null` exit 0
-- [ ] **T1** `ship-check.sh` prints "Ran the change" under step 2 (design, first record) → REQ-12
-  - Files: plugins/shipkit/scripts/ship-check.sh, scripts/smoke.sh, docs/design/trim-audit-checks.md
+- [x] **T1** `ship-check.sh` prints "Ran the change" under step 2 (design, first record) → REQ-12
+  - Files: plugins/shipkit/scripts/ship-check.sh, scripts/smoke.sh
   - Test: scripts/smoke.sh check 107 (`ship-check`), extended: on the finished-feature fixture, a commit stamped `Verified: ran (RAN 200 /health)` puts `Ran the change:` and `<sha> ran (RAN 200 /health)` under step 2's result line in `evidence.md`, and step 2's result is unchanged; with no such stamp, the "no commit" line. Shown failing before the script changes
   - After: T0
-  - Done when: `sh scripts/smoke.sh --no-model </dev/null` → exit 0, check 107 `PASS` (`--only` takes model checks only); `sh -n scripts/smoke.sh`; check 107's row in `trim-audit-checks.md` names `sixth-run/REQ-12`
+  - Done when: `sh scripts/smoke.sh --no-model </dev/null` → exit 0, check 107 `PASS` (`--only` takes model checks only); `sh -n scripts/smoke.sh`; check 133 `PASS` (no check added, so no row added)
 - [ ] **T2** The free pass, the prune, the hook call (S35-T1) → REQ-1, REQ-2, REQ-3
   - Files: docs/design/eval-results-5.4.md, docs/design/trim-audit-checks.md, scripts/smoke.sh
   - Test: the exit checklist's ten lines on the tree as merged; each row of `trim-audit-checks.md` brought up to date and its candidates put to the owner as one numbered list; then, on the owner's yes, one short headless session whose `git commit` call's `PreToolUse` JSON is captured (gate-as-software T10's session, the tag's plugin loaded from a worktree, is made in the same sitting)
@@ -40,12 +40,12 @@ numbers-as-data T9 and misses-to-checks T15 (in T-REL).
   - After: T3
   - Done when: the line is under `### 2. Tests` in the template, in the commit of group 2 or the one after it; group 2's three gates on the fixture are read; `bash scripts/lint.sh` → 0/0
 - [ ] **T5** Group 6: the commit skill's `Verified:` paragraph, and five commits → REQ-11, REQ-15
-  - Files: plugins/shipkit-workflows/skills/commit/SKILL.md, scripts/smoke.sh, docs/design/trim-audit-checks.md, docs/design/eval-results-5.4.md, GUIDE.md
+  - Files: plugins/shipkit-workflows/skills/commit/SKILL.md, scripts/smoke.sh, docs/design/eval-results-5.4.md, GUIDE.md
   - Test: scripts/smoke.sh check 131 (`commit-gate`), extended, text-only: `commit/SKILL.md` names the five forms `tests (`, `gate (`, `brief-verify (`, `ran (`, `none (` and the paragraph of its own. Shown failing before the text goes in; then five commits through the skill on a scratch fixture, on the owner's yes
   - After: T4
   - Done when: `sh scripts/smoke.sh --no-model </dev/null` → exit 0, check 131 `PASS`; `eval-results-5.4.md` gives each of the five commits' stamp and whether it matches what ran; lint 0/0
 - [ ] **T6** Group 7: the Rails `verify` skill, setup's count and table → REQ-9, REQ-10
-  - Files: plugins/shipkit/stacks/rails/.claude/skills/verify/SKILL.md, plugins/shipkit/skills/setup/SKILL.md, scripts/smoke.sh, docs/design/trim-audit-checks.md, docs/design/context-cost.md
+  - Files: plugins/shipkit/stacks/rails/.claude/skills/verify/SKILL.md, plugins/shipkit/skills/setup/SKILL.md, scripts/smoke.sh, docs/design/context-cost.md
   - Test: scripts/smoke.sh checks 130 (`verify-skills`, gains `vk_one rails` with check 67's arguments), 67 (`skills-flag`, 5 skills) and 69 (`skills-cut`, 5 and `ships 5 skills`). Shown failing before the skill and setup's text go in
   - After: T5
   - Done when: `sh scripts/smoke.sh --no-model </dev/null` → exit 0, checks 67, 69 and 130 `PASS`; `context-cost.md` gives the Rails skill's bytes; lint 0/0
