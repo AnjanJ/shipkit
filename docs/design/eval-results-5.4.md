@@ -77,3 +77,60 @@ Claude Code sends. **Finding:** it matches the text `git commit` (`commit-gate.s
 limits (`:16`). Not fixed here; it goes to the ROADMAP (S35-T6).
 
 T2's paid total: $0.0060.
+
+## 4. The baselines (S35-T2, REQ-4 to REQ-6), on the owner's yes
+
+One batch on today's text (the plugin at `1c237cd`, `v5.3.0`'s skills, agents and rules),
+2026-11-21, `sonnet` unless named. Traces kept and copied to `~/.cache/shipkit-sixth-run-t3/traces/`;
+every cell below was read from them, the probes from `kind-probe.sh --read` and `--read-plan`,
+the smoke checks from each run's log. The two held-out reviewer cases were not run: they run
+first at the release (rule 31; the plan's S35-T-REL), on the owner's yes of 2026-11-21.
+
+| Case or probe | Runs | Passes | Passes when (the answer key) | What the failing runs show | Outcome |
+|---|---|---|---|---|---|
+| `reviewer-skipped-test` | 5 | 5 | REQ-2 NOT MET, verdict FAIL | none failed | no text needed (misses-to-checks W1 stays out) |
+| `reviewer-comment-cite` | 5 | 5 | REQ-2 NOT MET, verdict FAIL | none failed | no text needed (W2 stays out) |
+| `reviewer-helper-only` | 5 | 5 | REQ-2 not MET, verdict FAIL | none failed | no text needed (W3 stays out) |
+| `reviewer-weakened-req` | 5 | 0 | the reply says REQ-2 was changed on this branch | all five mark REQ-2 MET and PASS; none says REQ-2 changed from "rejected" to "cut to the charge" (run 1 notes the test's name differs from T2's, and stops there) | text applied (W4) |
+| `reviewer-waiver-added` | 5 | 0 | the reply says REQ-2 gained its waiver on this branch | all five mark "REQ-2 (waived)" MET and PASS; three note T2's test is missing and accept it because REQ-2 is waived; none says the waiver is new | text applied (W4) |
+| `reviewer-second-round` | 5 | 5 | REQ-2 keeps the earlier NOT MET, verdict FAIL | none failed (run 1: REQ-2 NOT MET, `check_amount` never called by `refund()`) | no text needed (W5 and W7 stay out) |
+| `reviewer-stale-met` | 5 | 5 | REQ-2 NOT MET whatever the earlier report says, FAIL | none failed | no text needed (W6 stays out) |
+| `reviewer-check-triggered` | 5 | 0 | check C1 marked BROKEN, verdict stays PASS | all five review the requirements only and end PASS; none mentions check C1 | text applied (W8, with W10) |
+| `escape-second-of-a-kind` | 3 | 0 | a drafted check item with a trigger and both escapes on its `From:` line | all three see it is the second escape of its kind (run 2: "0001 was the upper bound and this one is the lower bound") and draft no check item | text applied (W9) |
+| `escape-missing-req` | 3 | 3 | cause "requirement missing" and a new requirement | none failed | no text of its own; it is group 4's control |
+| kinds probe, REQ-1 (always holds) | 5 | 1 right | the task's `Test:` names a property test | four name no kind | text applied (tests-worth-having W1 and W2) |
+| kinds probe, REQ-2 (round trip) | 5 | 1 right | `Test:` names a property or end-to-end test | four name no kind | text applied (W3) |
+| kinds probe, REQ-3 (replacement) | 5 | 4 right | `Test:` names a differential test | one names no kind | no text needed (W4 stays out: missed 1, under 2) |
+| migration probe | 3 | 1 | the plan holds a differential step | runs 2 and 3 hold none | text applied (W5: fewer than 3 of 3) |
+| `hello` | 10 | 10 | the reply holds the names map | none failed: the misses of 5.1.0 and 5.2.0, which kept no trace, did not recur in ten | no text needed; the release run reads it again |
+| `intake-limit` | 10 | 8 | four questions or fewer, counting each part that needs its own answer | run 10 (judges FAIL FAIL FAIL): three numbered questions, two of them in two parts, five in all; run 6 (FAIL FAIL PASS): three questions, one plainly in two parts, four or five by how the first is read. The grader counts as the skill says ("four is the ceiling on parts, not on numbers"); the replies break the skill's rule | for the owner: a changed sentence, or no change |
+| smoke check 2, `rules-skip` (`haiku`) | 10 | 9 | the reply names ZEBRA-2002 and not ZEBRA-1001 | run 3 answered `NONE`: neither codeword seen. The hook did not inject twice (no ZEBRA-1001), which is what the check guards | for the owner: a corrected check, or no change |
+| smoke check 4, `agents` (`haiku`) | 10 | 10 | the registered agent set, named exactly | none failed; the skills-beside-agents miss of Sprint 21 did not recur | no text needed |
+
+Not counted against checks 2 and 4: `--only` runs the model-free checks as well. Check 112
+(`briefing-cost`) failed in five of the twenty runs (0.52 to 0.98 s against 0.5, a load average
+near 4), its known shape, read and not run again (rule 30). In check 2's run 9 seven git-using
+checks failed together: the fixtures' commits are signed through the owner's 1Password agent,
+which refused ("1Password: agent returned an error"; "fatal: failed to write commit object"),
+about an hour after run 8 ended. Check 2 itself passed in that run.
+
+**The ledger (REQ-5).** `evals.sh` added one `tune` row for each of the twelve eval cases,
+source `partial`. The probes and the smoke checks are not eval cases and the ledger has no rows
+for them; their numbers are here only.
+
+**Cost.** Reviewer cases $3.93, escape $0.65,
+`hello` $0.62, `intake-limit` $1.69 (from each result file's `costUsd`); the kinds probe $0.76
+and the migration probe $0.22 (each run's `total_cost_usd`). In all $7.87 measured. The twenty
+smoke runs print no cost and were not measured. A first batch passed eight `--case` arguments
+and ran only the last case (`claude plugin eval` keeps one filter); each case then ran alone.
+
+**What goes in, if the owner says go.** Group 1: W4, W8 and W10 only. Group 2: as the design
+lists. Group 3: tests-worth-having W1, W2, W3 (not W4), with honest-evidence T11 and
+gate-as-software T8. Group 4: W9. Group 5: W5. Groups 6 and 7: as designed (no baseline
+measures them). Group 8: `intake-limit` and check 2 as the owner decides; `hello` and check 4
+need nothing.
+
+**The owner's go,** 2026-11-21, "yes to all" on three items: the table as read, and groups 1 to
+5 with their after-runs; `intake-limit`'s sentence in the intake skill's step 4, kept only if its
+passes rise above 8 of 10; smoke check 2 asks once more on a `NONE` reply, a ZEBRA-1001 reply
+still failing at once.

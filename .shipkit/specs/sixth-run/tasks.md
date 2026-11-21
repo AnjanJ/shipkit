@@ -29,7 +29,7 @@ numbers-as-data T9 and misses-to-checks T15 (in T-REL).
   - Test: the exit checklist's ten lines on the tree as merged; each row of `trim-audit-checks.md` brought up to date and its candidates put to the owner as one numbered list; then, on the owner's yes, one short headless session whose `git commit` call's `PreToolUse` JSON is captured (gate-as-software T10's session, the tag's plugin loaded from a worktree, is made in the same sitting)
   - After: T1
   - Done when: `eval-results-5.4.md` holds the ten lines' commands and results, the captured JSON and whether `commit-gate.sh` reads its command and cwd; each cut made only on the owner's yes, with its citations moved; `sh scripts/smoke.sh --no-model </dev/null` exit 0 after any cut; lint 0/0
-- [ ] **T3** The baselines: one batch, one table, one stop (S35-T2) → REQ-4, REQ-5, REQ-6
+- [x] **T3** The baselines: one batch, one table, one stop (S35-T2) → REQ-4, REQ-5, REQ-6
   - Files: docs/design/eval-results-5.4.md, docs/design/eval-ledger.tsv
   - Test: none: one batch of S35-T2's runs on the owner's yes, traces kept, read from the traces
   - After: T2
@@ -87,6 +87,14 @@ Not fixed here; each goes to the ROADMAP in T11 with its file and section.
 - `commit-gate.sh:38,48` and `guard-commit.sh:25` match the text `git commit`, so a commit written
   `git -c <key>=<value> commit` passes both hooks unseen; `guard-commit.sh:16` names only
   `git -C dir commit` among its limits (T2, `eval-results-5.4.md` §3).
+- `claude plugin eval` keeps one `--case` filter: T3's first batch passed eight `--case`
+  arguments and only the last case ran (`~/.cache/shipkit-sixth-run-t3/a.log`, "1 case(s)").
+  `scripts/evals.sh:60-64` (`--for-diff`) builds the same repeated `--case` command, so a diff
+  that picks several cases runs one. The smoke check for `--for-diff` uses a stand-in tool and
+  cannot see it. T3 ran each case on its own.
+- The smoke fixtures' `git commit`s are signed through the owner's own git settings (1Password):
+  when the agent refused, seven model-free checks failed together in one run (T3,
+  `eval-results-5.4.md` §4). The suite could set `commit.gpgsign=false` for its fixtures.
 - gate-as-software T10 stays open: T2's session showed the tag's plugin root from a worktree, but
   with its own prompt on `haiku`, not the command `judge.sh` prints; the release gates read it.
 
