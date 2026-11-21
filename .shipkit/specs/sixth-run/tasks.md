@@ -24,7 +24,7 @@ numbers-as-data T9 and misses-to-checks T15 (in T-REL).
   - Test: scripts/smoke.sh check 107 (`ship-check`), extended: on the finished-feature fixture, a commit stamped `Verified: ran (RAN 200 /health)` puts `Ran the change:` and `<sha> ran (RAN 200 /health)` under step 2's result line in `evidence.md`, and step 2's result is unchanged; with no such stamp, the "no commit" line. Shown failing before the script changes
   - After: T0
   - Done when: `sh scripts/smoke.sh --no-model </dev/null` → exit 0, check 107 `PASS` (`--only` takes model checks only); `sh -n scripts/smoke.sh`; check 133 `PASS` (no check added, so no row added)
-- [ ] **T2** The free pass, the prune, the hook call (S35-T1) → REQ-1, REQ-2, REQ-3
+- [x] **T2** The free pass, the prune, the hook call (S35-T1) → REQ-1, REQ-2, REQ-3
   - Files: docs/design/eval-results-5.4.md, docs/design/trim-audit-checks.md, scripts/smoke.sh
   - Test: the exit checklist's ten lines on the tree as merged; each row of `trim-audit-checks.md` brought up to date and its candidates put to the owner as one numbered list; then, on the owner's yes, one short headless session whose `git commit` call's `PreToolUse` JSON is captured (gate-as-software T10's session, the tag's plugin loaded from a worktree, is made in the same sitting)
   - After: T1
@@ -79,6 +79,16 @@ numbers-as-data T9 and misses-to-checks T15 (in T-REL).
   - Test: the prune list read again; `bash scripts/evals.sh -j 4` on the owner's yes, traces kept, the held-out pair's numbers written first; then `scripts/judge.sh <slug> <base> --yes` on the six specs, one at a time, and the checkout's own gate on `gate-as-software` and `misses-to-checks`
   - After: T11
   - Done when: the run in `eval-history.md` and its rows in the ledger; the six `READY` by the judge and both of the checkout's results in `eval-history.md`; each spec `shipped` on the owner's yes; the five version lines read 5.4.0; the CHANGELOG entry opens "What changed for you" with its two lead lines
+
+## Found on the way
+
+Not fixed here; each goes to the ROADMAP in T11 with its file and section.
+
+- `commit-gate.sh:38,48` and `guard-commit.sh:25` match the text `git commit`, so a commit written
+  `git -c <key>=<value> commit` passes both hooks unseen; `guard-commit.sh:16` names only
+  `git -C dir commit` among its limits (T2, `eval-results-5.4.md` §3).
+- gate-as-software T10 stays open: T2's session showed the tag's plugin root from a worktree, but
+  with its own prompt on `haiku`, not the command `judge.sh` prints; the release gates read it.
 
 ## After the gate
 

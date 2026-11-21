@@ -74,6 +74,23 @@ puts its candidates to the owner (the plan's release task).
   covered by" reads `nothing` for them even where a smoke check holds the same rule. The next
   pass would see more if each case named its requirement as `<slug>/REQ-N` in `case.yaml`.
 
+## The pass of 2026-11-21 (Sprint 35, S35-T1, before any paid run)
+
+Read at `f86060b` (`.shipkit/specs/sixth-run/`, REQ-2). Four checks changed after the first pass
+was written at `1f3ace4`, and the cut of 2b changed one other row; only those rows moved.
+
+- `8b incomplete-install`: "also covered by" was `2b rules-fallback`, which is cut; now `nothing`.
+- `107 ship-check`: gained case m (`sixth-run/REQ-12`, `f86060b`); 5.3 s, timed alone at a load
+  average of 4.3. Still no other check cites what it proves.
+- `128 verify-run` and `129 verify-run-ten`: the fixture serves without a name lookup
+  (`57f1b7a`); 5.6 s and 4.4 s, timed alone. Their failure on CI (pull request #45) was the
+  fixture's own slowness to listen, which this table does not count as a real defect, though it
+  led to a fix in the static skill (`cbe0f33`). Each still reads `never`.
+- No other check or case changed, and no eval has run since, so no other cell moved. The model
+  checks' `$0.22` stays an estimate until S35-T4 runs the full suite.
+- Candidates: none new. `9c managed-block` still matches the first rule; put to the owner again
+  as item 1 of this pass and kept on the owner's yes of 2026-11-21. Nothing cut.
+
 ## The table
 
 <!-- audit:begin -->
@@ -89,7 +106,7 @@ puts its candidates to the owner (the plan's release task).
 | smoke | 6 hook-cap | never | nothing | $0.22 | no |  |
 | smoke | 7 install-scripts | never | nothing | 0.6 s | no |  |
 | smoke | 8 stale-nudge | never | nothing | 0.4 s | no |  |
-| smoke | 8b incomplete-install | never | 2b rules-fallback | 0.7 s | no |  |
+| smoke | 8b incomplete-install | never | nothing | 0.7 s | no |  |
 | smoke | 8c reconciliation | never | nothing | 0.5 s | no |  |
 | smoke | 8d legacy-stamp | never | nothing | 0.5 s | no |  |
 | smoke | 8e unstamped | never | nothing | 0.3 s | no |  |
@@ -189,7 +206,7 @@ puts its candidates to the owner (the plan's release task).
 | smoke | 104 text-label | never | nothing | 0.0 s | no |  |
 | smoke | 105 timing-switch | never | nothing | 0.0 s | no |  |
 | smoke | 106 test-command | never | nothing | 1.4 s | no |  |
-| smoke | 107 ship-check | never | nothing | 4.1 s | no |  |
+| smoke | 107 ship-check | never | nothing | 5.3 s | no |  |
 | smoke | 108 release-check | never | nothing | 0.9 s | no |  |
 | smoke | 109 judge | never | nothing | 0.9 s | no |  |
 | smoke | 110 eval-ledger | never | nothing | 1.8 s | no |  |
@@ -210,8 +227,8 @@ puts its candidates to the owner (the plan's release task).
 | smoke | 125 prop-ci | never | nothing | 0.0 s | no |  |
 | smoke | 126 red-check | never | nothing | 2.5 s | no |  |
 | smoke | 127 brief-escapes | never | nothing | 0.1 s | no |  |
-| smoke | 128 verify-run | never | nothing | 5.4 s | no |  |
-| smoke | 129 verify-run-ten | never | nothing | 3.9 s | no |  |
+| smoke | 128 verify-run | never | nothing | 5.6 s | no |  |
+| smoke | 129 verify-run-ten | never | nothing | 4.4 s | no |  |
 | smoke | 130 verify-skills | never | nothing | 0.8 s | no |  |
 | smoke | 131 commit-gate | never | nothing | 0.8 s | no |  |
 | smoke | 132 commit-gate-hook | never | nothing | 0.1 s | no |  |
