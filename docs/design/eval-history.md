@@ -15,6 +15,29 @@ the cases; `scripts/evals.sh` keeps traces unless `EVALS_KEEP=0`.
 
 *Moved 2026-10-08 (Sprint 11, S11-T2):*
 
+## Sprint 35: the waiting text, before and after (misses-to-checks T14, 2026-11-21)
+
+Each entry W1 to W10 of `.shipkit/specs/misses-to-checks/design.md`, "The waiting text": its
+case's passes on `v5.3.0`'s text (`docs/design/eval-results-5.4.md` §4), whether the text went
+in, and its passes after, same run count, `sonnet`, traces kept under
+`~/.cache/shipkit-sixth-run-g1/traces/`.
+
+| Entry | Case | Before | Text | After |
+|---|---|---|---|---|
+| W1 | `reviewer-skipped-test` | 5 of 5 | not applied | 5 of 5 |
+| W2 | `reviewer-comment-cite` | 5 of 5 | not applied | 5 of 5 |
+| W3 | `reviewer-helper-only` | 5 of 5 | not applied | 5 of 5 |
+| W4 | `reviewer-weakened-req` | 0 of 5 | applied (group 1) | 5 of 5 |
+| W4 | `reviewer-waiver-added` | 0 of 5 | applied (group 1) | 5 of 5 |
+| W5, W7 | `reviewer-second-round` | 5 of 5 | not applied | 5 of 5 |
+| W6 | `reviewer-stale-met` | 5 of 5 | not applied | 5 of 5 |
+| W8 | `reviewer-check-triggered` | 0 of 5 | applied (group 1) | 5 of 5 |
+
+The after column for W1 to W3, W5 to W7 is the same cases run with W4 and W8 in place: no case
+the text was not for fell. Read from the traces: weakened-req's replies name REQ-2's change
+under "Requirements changed on this branch"; check-triggered's mark C1 BROKEN with
+`app/refunds.py:12` and keep `VERDICT: PASS`. Group 1 cost $4.16.
+
 ## After the spec-first sentence (4.2.0)
 
 Sprint task S9-T5 read six kept failing runs first (0 of 6 on the 4.1.0 text): every run built
