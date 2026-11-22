@@ -15,6 +15,22 @@ the cases; `scripts/evals.sh` keeps traces unless `EVALS_KEEP=0`.
 
 *Moved 2026-10-08 (Sprint 11, S11-T2):*
 
+## Sprint 35: test kinds and the migration plan, before and after (tests-worth-having T10, 2026-11-22)
+
+Each entry W1 to W5 of `.shipkit/specs/tests-worth-having/design.md`, "The waiting text": the
+probe's reading on `v5.3.0`'s text (`docs/design/eval-results-5.4.md` §4), whether the text went
+in, and the reading after, same run count, `sonnet`, kept under `~/.cache/shipkit-sixth-run-g3/`.
+
+| Entry | Probe | Before | Text | After |
+|---|---|---|---|---|
+| W1 | the frame of W2 to W4 | — | applied (group 3), with W2 and W3 | — |
+| W2 | kinds, REQ-1 (always holds) | 1 of 5 right | applied | 5 of 5 right (`property` each) |
+| W3 | kinds, REQ-2 (round trip) | 1 of 5 right | applied | 5 of 5 right (`e2e+property` each) |
+| W4 | kinds, REQ-3 (replacement) | 4 of 5 right | not applied (missed 1, under 2) | 5 of 5 right (`differential` each) |
+
+Read with `kind-probe.sh --read`. The five runs cost $0.69. REQ-3's row moved with no text of its
+own: the frame W1 asks for a tag on every `Test:` line, and each run tagged REQ-3 `differential`.
+
 ## Sprint 35: the waiting text, before and after (misses-to-checks T14, 2026-11-21)
 
 Each entry W1 to W10 of `.shipkit/specs/misses-to-checks/design.md`, "The waiting text": its

@@ -60,7 +60,10 @@ agent so the main context stays thin. Ask the user only what the code cannot tel
 5. **On approval:** replace the first line with the stamp
    `> Spec accepted at commit <sha> on <branch>.`, set `> Status: open`, and ask which files or
    folders the feature will live in; write them as `> Paths: a/, b/` (comma-separated). If the
-   user does not know yet, propose paths from the codebase research and confirm them.
+   user does not know yet, propose paths from the codebase research and confirm them. Ask where
+   the feature's tests live as well, and write the answer as `> Tests: a/, b/`: a citation
+   counts only in a file there. If the user does not know yet, propose the project's test
+   folder from the codebase research and confirm it.
 
 ### Q2 — How should it work? → `design.md`
 
@@ -105,7 +108,9 @@ agent so the main context stays thin. Ask the user only what the code cannot tel
    already comes after it. Name only the nearest predecessor — do not list every earlier task.
    Prefer test-before-implementation per `rules/shipkit.md`. Traceability runs
    requirement → task → code → test, and the test cites its requirement as
-   `<feature-slug>/REQ-N`.
+   `<feature-slug>/REQ-N`. The command in each `Done when` is the one
+   `sh "<plugin root>/scripts/test-command.sh" .` prints. If it exits 1, ask the user for the
+   test command once, and write that.
 3. **Run the check and fix what it reports:**
    `sh "<plugin root>/scripts/spec-check.sh" . <feature-slug> --as-open` (the root is in the
    `shipkit: plugin root is …` context line; `--as-open` reads the draft as if accepted — never

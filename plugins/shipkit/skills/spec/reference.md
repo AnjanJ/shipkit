@@ -132,6 +132,7 @@ them before using `--run` in one you do not trust. Nothing runs them from a hook
 > Spec accepted at commit `<sha>` on <branch>.
 > Status: open
 > Paths: app/billing/, tests/billing/
+> Tests: tests/billing/
 
 ## Purpose
 <one or two lines: what this is and why we're building it>
@@ -153,7 +154,7 @@ Goldfish: skipped on the owner's word (<date>)
 <what this deliberately does NOT do>
 ```
 
-The three lines under the title are read by scripts, so keep their exact form:
+The four lines under the title are read by scripts, so keep their exact form:
 
 - **The stamp** — written when the requirements are accepted. Before that, write
   `> Spec not yet accepted.` in its place.
@@ -164,6 +165,9 @@ The three lines under the title are read by scripts, so keep their exact form:
 - **`Paths`** — a comma-separated list of the files or folders the feature lives in (no spaces
   inside a path). Drift is then counted only on commits that touch them. No `Paths` line means
   the whole repository.
+- **`Tests`** — a comma-separated list of the files or folders the feature's tests live in. A
+  citation counts only in a file there. No `Tests` line means any file outside `.shipkit/`,
+  `docs/` and `*.md`, as before.
 
 **How a test cites a requirement.** Anywhere in the test file — a comment or a test name —
 write the spec's folder name, a slash, and the requirement: `refunds/REQ-3`. The folder name
@@ -227,6 +231,16 @@ together. `After` lines must not form a cycle.
 Order tasks so each leaves the build green. Every requirement must be mentioned by a task, and
 every requirement not marked `[untested: …]` must be cited by a test before the spec is `shipped`.
 
+**Which kind of test.** The shape of a requirement says which kind of test proves it. Name the
+kind at the start of the `Test:` line with a tag: `[property]`, `[e2e]` or `[differential]`.
+A requirement of no shape below gets the smallest test that fails without the behaviour, and
+no tag.
+
+| The requirement says | The test |
+|---|---|
+| something holds always, or never ("shall never be negative") | `[property]`: generated inputs, one statement checked on each |
+| a round trip gives back what went in ("an exported file shall import to the same records") | `[property]` over generated values, or `[e2e]` through both commands |
+
 **Check it with the script**, not by eye:
 
 ```sh
@@ -235,7 +249,8 @@ sh "<plugin root>/scripts/spec-check.sh" . <feature-slug>
 
 It prints one line per gap — `MISSING-TASK`, `MISSING-TEST`, `MISSING-FIELD`, `BAD-AFTER`,
 `CONFLICT`, `CYCLE`, `STRAY-STATUS` (a `Status:` line in `design.md` or `tasks.md`: only `spec.md`
-carries one) — and exits 1 if there is any. `WAIVED` and `SKIPPED` lines are information, not gaps.
+carries one) — and exits 1 if there is any. `WAIVED`, `SKIPPED`, `EVIDENCE`, `CITED-ELSEWHERE`
+and `SKIPPED-CITE` lines are information, not gaps.
 
 ---
 
