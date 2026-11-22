@@ -131,7 +131,7 @@ Sprint 35.
     "grader-check: 37 as expected, 0 not". The job read 244 passed (35 text-only), 16 skipped (model),
     0 failed, and printed check 112's time, 0.49 s of CPU. The design's eighth and ninth records are
     not called on.
-- [ ] **T14** Sprint 35: baselines, text only where a baseline misses, and the runs after → REQ-48
+- [x] **T14** Sprint 35: baselines, text only where a baseline misses, and the runs after → REQ-48
   - Files: plugins/shipkit/agents/reviewer.md, plugins/shipkit/skills/escape/SKILL.md, plugins/shipkit/skills/ship/reference.md, docs/design/eval-history.md, docs/design/eval-ledger.tsv, scripts/smoke.sh
   - Test: none: REQ-48 is read from Sprint 35's record
   - After: T13

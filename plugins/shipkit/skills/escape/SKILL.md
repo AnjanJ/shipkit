@@ -71,6 +71,25 @@ Write `.shipkit/escapes/NNNN-<slug>.md`, numbered in sequence from `0001`, dated
 <the requirement added or corrected, and the task that carries the fix — or what else is to be done>
 ```
 
+## 4a. The second of a kind becomes a check
+
+Read the other records in `.shipkit/escapes/`. If an earlier one names the same cause and its
+spec's `> Paths:` share a file or a folder with this one's, this escape is the second of its
+kind. Draft one item for `.shipkit/checks.md`:
+
+```markdown
+## C<n>: <what to ask, in a few words>
+Trigger: path <glob>
+Check: <what to verify in a diff that meets the trigger>
+From: .shipkit/escapes/<the earlier record>, .shipkit/escapes/<this record>
+```
+
+The trigger must be readable from a diff: `path` with a file or folder the two escapes share,
+or `added` with a pattern for the lines a diff adds. Show the item in your reply. Write it to
+`.shipkit/checks.md` only when the user says yes; if no user is present, show it and write
+nothing. If no trigger can be read from a diff, say so and draft nothing. A first escape of
+its kind proposes no check.
+
 ## 5. Repair the spec, when the spec was the broken link
 
 - **`requirement missing`** — add the requirement to that spec's `spec.md` as the next
