@@ -68,12 +68,17 @@ Step 2: ...
 ```
 
 ### Ordering principles:
-1. Fix deprecation warnings first (while still on current version)
-2. Update configuration
-3. Update dependency version
-4. Fix breaking changes
-5. Update tests
-6. Remove compatibility shims
+1. Where behaviour must stay the same, start with a differential test. Before any version
+   changes, the first step writes a test that runs the old version and the new version on the
+   same inputs and compares what they give. It sets aside the differences that do not matter
+   (order, whitespace, timestamps) and keeps a list of the differences that are meant, each
+   with the changelog line that announces it.
+2. Fix deprecation warnings first (while still on current version)
+3. Update configuration
+4. Update dependency version
+5. Fix breaking changes
+6. Update tests
+7. Remove compatibility shims
 
 ## Step 6: Pre-Migration Checklist
 

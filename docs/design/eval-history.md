@@ -27,9 +27,15 @@ in, and the reading after, same run count, `sonnet`, kept under `~/.cache/shipki
 | W2 | kinds, REQ-1 (always holds) | 1 of 5 right | applied | 5 of 5 right (`property` each) |
 | W3 | kinds, REQ-2 (round trip) | 1 of 5 right | applied | 5 of 5 right (`e2e+property` each) |
 | W4 | kinds, REQ-3 (replacement) | 4 of 5 right | not applied (missed 1, under 2) | 5 of 5 right (`differential` each) |
+| W5 | migration plan | 1 of 3 with a differential step | applied (group 5) | 3 of 3 |
 
 Read with `kind-probe.sh --read`. The five runs cost $0.69. REQ-3's row moved with no text of its
 own: the frame W1 asks for a tag on every `Test:` line, and each run tagged REQ-3 `differential`.
+
+W5, read with `kind-probe.sh --read-plan` and from the plans (`~/.cache/shipkit-sixth-run-g5/`):
+each plan's Step 1 is the differential test, before any version changes; run 2's ran both
+vendored versions on the same inputs and found `title()` differences the changelog does not
+announce. The three runs cost $0.27.
 
 ## Sprint 35: the waiting text, before and after (misses-to-checks T14, 2026-11-21)
 
