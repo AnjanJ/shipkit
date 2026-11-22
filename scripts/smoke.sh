@@ -300,6 +300,10 @@ sed 's/ZEBRA-1001/ZEBRA-2002/' "$PROJ/.claude/rules/shipkit/decisions.md" > "$PR
   && mv "$PROJ/.dec.tmp" "$PROJ/.claude/rules/shipkit/decisions.md"
 if model_check 2; then
 out=$(ask "$COPY" "$CW_Q")
+# A reply that names neither codeword says nothing about the hook, which is what this check
+# guards: in Sprint 35's ten runs one haiku reply was NONE and nine named ZEBRA-2002
+# (eval-results-5.4.md §4). It is asked once more; a ZEBRA-1001 reply still fails at once.
+case "$out" in *ZEBRA-1001*|*ZEBRA-2002*) ;; *) out=$(ask "$COPY" "$CW_Q") ;; esac
 case "$out" in
   *ZEBRA-1001*) failc "rules-skip" "hook injected the plugin's copy although the rule is installed: $out";;
   *ZEBRA-2002*) pass "rules-skip (installed rule loads from disk; hook does not double-inject)";;

@@ -15,6 +15,25 @@ the cases; `scripts/evals.sh` keeps traces unless `EVALS_KEEP=0`.
 
 *Moved 2026-10-08 (Sprint 11, S11-T2):*
 
+## Sprint 35: the four flaky cases (numbers-as-data T10, 2026-11-22)
+
+The kit of `.shipkit/specs/numbers-as-data/design.md`, "The kit, for Sprint 35", read from kept
+traces (`docs/design/eval-results-5.4.md` §4; after-runs under `~/.cache/shipkit-sixth-run-g8/`).
+
+| Case | Baseline | Read from the traces | Outcome |
+|---|---|---|---|
+| `hello` | 10 of 10 | no run failed; the misses of 5.1.0 and 5.2.0 kept no trace | none yet: no failure to read in ten runs |
+| `intake-limit` | 8 of 10 | both misses ask three numbered questions holding five parts; the grader counts as the skill says | a changed sentence tried and removed: see below |
+| smoke check 2, `rules-skip` (`haiku`) | 9 of 10 | the miss replied `NONE`; the hook did not inject twice | a corrected check: one more ask on a reply naming neither codeword; 5 of 5 after |
+| smoke check 4, `agents` (`haiku`) | 10 of 10 | no run failed | none yet: no failure to read in ten runs |
+
+**`intake-limit`'s sentence.** On the owner's yes, step 4 of `skills/intake/SKILL.md` gained
+"Before you send them, count the question marks; more than four means a question to cut or
+merge." Ten runs after: 8 of 10 ($1.60), no more than before. Runs 1 and 8 failed as before
+(judges FAIL FAIL FAIL each): run 1 asks three numbered questions holding five question marks.
+By REQ-8 of `sixth-run` the sentence came out in the same sitting; the skill is as at `v5.3.0`.
+The case still has no outcome of rule 30's kinds; it goes to the owner.
+
 ## Sprint 35: test kinds and the migration plan, before and after (tests-worth-having T10, 2026-11-22)
 
 Each entry W1 to W5 of `.shipkit/specs/tests-worth-having/design.md`, "The waiting text": the

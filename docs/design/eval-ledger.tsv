@@ -151,3 +151,4 @@ date	version	commit	claude	model	case	set	passed	runs	threshold	cost	source
 2026-11-21	5.3.0	98d8b22	2.1.330	sonnet	reviewer-stale-met	tune	5	5	0.6	0.50	partial
 2026-11-22	5.3.0	429fdba	2.1.330	sonnet	escape-second-of-a-kind	tune	3	3	0.6	0.30	partial
 2026-11-22	5.3.0	429fdba	2.1.330	sonnet	escape-missing-req	tune	3	3	0.6	0.34	partial
+2026-11-22	5.3.0	8f180af	2.1.330	sonnet	intake-limit	tune	8	10	0.6	1.60	partial
