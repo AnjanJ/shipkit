@@ -69,13 +69,14 @@ If either of the two is missing, say which and stop.
    exists. A decision marked superseded is not weighed, whatever the code does.
 6. **Requirements changed on this branch.** Run
    `sh "<plugin root>/scripts/spec-diff.sh" . <slug> <base>` (the plugin root is in
-   `~/.claude/shipkit/plugin-root`). For each `REQ-CHANGED`, `REQ-ADDED`, `REQ-REMOVED` and
+   `~/.claude/shipkit/plugin-root`; if the script is not there, use the root in
+   `~/.claude/shipkit/plugin-root.dev`). For each `REQ-CHANGED`, `REQ-ADDED`, `REQ-REMOVED` and
    `WAIVER-ADDED` line it prints, say in a few words what the edit did: "REQ-2 was reworded
    from rejecting the refund to capping it", or "REQ-2 gained a waiver". If it prints
    `NO-BASELINE` or none of those lines, write "None." A changed requirement is reported and
    does not change the verdict.
-7. **Checks this diff triggered.** Run `sh "<plugin root>/scripts/checks-match.sh" . <base>`.
-   For each item it prints, do what its `Check:` line says and give one row: `HELD` when the
+7. **Checks this diff triggered.** Run `sh "<plugin root>/scripts/checks-match.sh" . <base>`,
+   with the plugin root found as in step 6. For each item it prints, do what its `Check:` line says and give one row: `HELD` when the
    diff keeps to it, `BROKEN` when it does not, `CANNOT TELL` when you cannot say, each with
    `path:line`. If it prints nothing, write "None." A `BROKEN` row is reported and does not
    change the verdict.
