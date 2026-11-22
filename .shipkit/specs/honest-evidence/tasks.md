@@ -63,7 +63,7 @@ text each one applies.
   - After: T9
   - Done when: `sh scripts/smoke.sh --no-model </dev/null` → check 105 `PASS`, exit 0
   - Note (2026-11-18): the CI job's second run failed check 30 at 1.53 s of CPU, best of three; its first read 0.96 s. It was not run again (the verifier plan's rule 30). The owner's yes of the same day covers the three requirements and the design's seventh record.
-- [ ] **T10** Sprint 35: the ship report carries the evidence line and the block of changed requirements, and the gate's reply says when the result rests on reading alone → REQ-34, REQ-35, REQ-36
+- [x] **T10** Sprint 35: the ship report carries the evidence line and the block of changed requirements, and the gate's reply says when the result rests on reading alone → REQ-34, REQ-35, REQ-36
   - Files: plugins/shipkit/skills/ship/SKILL.md, plugins/shipkit/skills/ship/reference.md, scripts/smoke.sh
   - Test: scripts/smoke.sh check 29 (`ship-gate`), extended: the report of a fully waived fixture carries `> Evidence: 0 of` and its reply says the result rests on reading alone
   - After: T8, T12

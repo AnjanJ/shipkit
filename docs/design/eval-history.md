@@ -32,11 +32,17 @@ in, and its passes after, same run count, `sonnet`, traces kept under
 | W5, W7 | `reviewer-second-round` | 5 of 5 | not applied | 5 of 5 |
 | W6 | `reviewer-stale-met` | 5 of 5 | not applied | 5 of 5 |
 | W8 | `reviewer-check-triggered` | 0 of 5 | applied (group 1) | 5 of 5 |
+| W10 | smoke check 29's gate (the report's count line) | no line (the 5.3.0 template has none) | applied (group 2) | `Checks this diff triggered: 0` in the report, check 29 PASS |
 
 The after column for W1 to W3, W5 to W7 is the same cases run with W4 and W8 in place: no case
 the text was not for fell. Read from the traces: weakened-req's replies name REQ-2's change
 under "Requirements changed on this branch"; check-triggered's mark C1 BROKEN with
 `app/refunds.py:12` and keep `VERDICT: PASS`. Group 1 cost $4.16.
+
+Steps 6 and 7 read the plugin root from `~/.claude/shipkit/plugin-root`; in a `--plugin-dir`
+session on the owner's machine that names the installed 5.3.0 plugin, which has neither script,
+and check 29's first gate wrote both sections "could not run". On the owner's yes of 2026-11-22
+the reviewer falls back to `plugin-root.dev` (`8129876`); check 29's next gate ran both scripts.
 
 ## After the spec-first sentence (4.2.0)
 

@@ -38,7 +38,7 @@ holds the text each one applies.
   - Test: none: REQ-43 is prose, read against the guide
   - After: T5
   - Done when: `git grep -c -E 'test-command\.sh|ship-check\.sh|release-check\.sh|judge\.sh' GUIDE.md` → 4 or more; `bash scripts/lint.sh` → 0 error(s)
-- [ ] **T7** Sprint 35: the ship skill runs `ship-check.sh` and pastes its blocks → REQ-38, REQ-39
+- [x] **T7** Sprint 35: the ship skill runs `ship-check.sh` and pastes its blocks → REQ-38, REQ-39
   - Files: plugins/shipkit/skills/ship/SKILL.md, plugins/shipkit/skills/ship/reference.md, scripts/smoke.sh
   - Test: scripts/smoke.sh check 29 (`ship-gate`), extended: each of the blocks 1, 2, 3, 7 and 8 in the model's report is found, line for line, in the `evidence.md` that `ship-check.sh` writes for the same fixture at the same commit
   - After: T5

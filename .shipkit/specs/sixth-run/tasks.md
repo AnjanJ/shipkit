@@ -34,7 +34,7 @@ numbers-as-data T9 and misses-to-checks T15 (in T-REL).
   - Test: none: one batch of S35-T2's runs on the owner's yes, traces kept, read from the traces
   - After: T2
   - Done when: the table has no empty cell, each row with its answer key and its outcome; the rows are in the ledger; the owner's go on the table is in the thread before any group's commit
-- [ ] **T4** Group 2: the report template's "Ran the change" line → REQ-12
+- [x] **T4** Group 2: the report template's "Ran the change" line → REQ-12
   - Files: plugins/shipkit/skills/ship/reference.md
   - Test: scripts/smoke.sh check 29 (`ship-gate`), as gate-as-software T7 extends it: step 2's block in the model's report, `Ran the change:` lines included, is found line for line in `ship-check.sh`'s `evidence.md`
   - After: T3

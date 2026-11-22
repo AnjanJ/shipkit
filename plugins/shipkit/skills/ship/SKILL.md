@@ -25,12 +25,11 @@ Arguments: $ARGUMENTS — `<feature-slug> [base-ref]`
 
 ## Before step 1
 
-Before the gate, run `sh "<plugin root>/scripts/spec-check.sh" . <slug> --as-shipped` yourself and
-cite every requirement it names — both 4.0.0 gates failed their first run on this two-second check.
-
-Run `git status --porcelain > "${TMPDIR:-/tmp}/shipkit-ship-status.out"`. Step 7 judges the
-tree **as it was before the gate ran**: the gate's own test run can leave files behind (caches, coverage output), and
-those are not the user's unfinished work.
+Run `sh "<plugin root>/scripts/ship-check.sh" . <slug> <base>` once, adding `--test
+'<command>'` only when the user gave a test command. Its first line is the scratch directory;
+keep it, every later path is inside it. The script runs steps 1, 2, 3, 7 and 8 and lists step
+5's migration files, and writes a block for each to `evidence.md` there. Do not run those
+commands yourself and do not retype a block.
 
 ## The gate — eight steps, in this order
 
@@ -40,84 +39,74 @@ last lines of its output. **Never record a result for a command you did not run.
 
 | # | Step | How | PASS means |
 |---|------|-----|-----------|
-| 1 | Spec check, as shipped | `sh "<plugin root>/scripts/spec-check.sh" . <slug> --as-shipped; echo "exit $?"` | exit 0 |
-| 2 | Tests | `( <the project's test command> ) > "${TMPDIR:-/tmp}/shipkit-ship-tests.out" 2>&1; echo "exit $?"`, then read the file's last 20 lines | exit 0 |
-| 3 | Tasks ticked | `git grep -n --untracked '^- \[ \]' .shipkit/specs/<slug>/tasks.md; echo "exit $?"` | exit 1 (no line found) |
-| 4 | Independent review | Start the **`reviewer`** agent (below); write its reply to `shipkit-ship-review.out` at the path step 4 prints, then read the file | its last line is `VERDICT: PASS` |
-| 5 | Migration rollback | Is there a database migration in `git diff <base>...HEAD --name-only`? If so, is the way to roll it back written down? | no migration, or a written rollback |
+| 1 | Spec check, as shipped | `ship-check.sh`'s block, read from `evidence.md` | its `result:` line says `PASS` |
+| 2 | Tests | `ship-check.sh`'s block, read from `evidence.md` | its `result:` line says `PASS` |
+| 3 | Tasks ticked | `ship-check.sh`'s block, read from `evidence.md` | its `result:` line says `PASS` |
+| 4 | Independent review | Start the **`reviewer`** agent (below); write its reply to `review.out` in the scratch directory, then read the file | its last line is `VERDICT: PASS` |
+| 5 | Migration rollback | `ship-check.sh`'s list; for each file it names, is the way to roll it back written down? | no migration, or a written rollback |
 | 6 | Decisions | Every live decision in `design.md` has a concrete reversal condition | none is vague or missing |
-| 7 | Clean tree | `"${TMPDIR:-/tmp}/shipkit-ship-status.out"`, the capture from before step 1 | empty, apart from an earlier report for this slug |
-| 8 | Decisions fired | `sh "<plugin root>/scripts/decision-check.sh" . --run > "${TMPDIR:-/tmp}/shipkit-ship-decisions.out" 2>&1; echo "exit $?"`, then read the file | no `FIRED` line |
+| 7 | Clean tree | `ship-check.sh`'s block, read from `evidence.md` | its `result:` line says `PASS` |
+| 8 | Decisions fired | `ship-check.sh`'s block, read from `evidence.md` | its `result:` line says `PASS` |
 
 Notes on the steps:
 
-- **Exit codes and output.** The number `echo "exit $?"` prints *is* the step's exit code:
-  quote it, and never infer one from the output or pipe the command into anything before the
-  `echo`. Long output goes to the file the row names — the parentheses matter when the command
-  is `a && b`, or only `b` is captured; read the file (`tail -20`) and paste from it.
-  A report that says "exit code not captured" or carries output typed from memory is a defect
-  in the run, not a result.
+- **A command step's result** is the script's `result:` line. If it reads `FAIL — no test
+  command known`, ask the user for the command once and run the script again with `--test`; if
+  no user is present, the step stays `FAIL`.
+- **Step 1 — changed requirements.** Step 1's result is `spec-check`'s exit code alone. The
+  lines under "Requirements changed on this branch" mean requirements changed on this branch;
+  paste them, and do not fail the step for them.
 - **Searches.** Use the Grep tool or, in Bash, `git grep -n`, `-E` for alternation, and never
   write `\|`: a shell's search command can be an alias for another program, and `git grep` reads
   the same on every machine. Step 3 adds `--untracked`: plain `git grep` skips a `tasks.md` that
   was never committed and exits 1, which would read as PASS.
-- **Step 2 — the test command.** Take it from the project's `CLAUDE.md` (its test or commands
-  section). If it names none, ask the user once and use the answer. If no user is present and
-  none was given in the request, record `FAIL: no test command known` — do not guess one and
-  do not skip the step.
 - **Step 4 — the reviewer.** Start the `reviewer` agent (`shipkit:reviewer`) and give it
   **only** the slug and the base ref — for example: "Review the spec `refunds` against the base
   ref `a1b2c3d`." Do not tell it what was built, what you think of it, or what the other steps
-  showed: its value is that it has not heard any of that. When its reply arrives, run
-  `printf '%s\n' "${TMPDIR:-/tmp}/shipkit-ship-review.out"`, `Write` the reply, whole and
-  unchanged, to the path it printed (`Write` takes a literal path and expands no variable), and
-  paste the report's review block from that file, as step 2 pastes test output from its file.
+  showed: its value is that it has not heard any of that. When its reply arrives, `Write` it,
+  whole and unchanged, to `review.out` in the scratch directory (`Write` takes a literal path
+  and expands no variable), and paste the report's review block from that file.
   A reply pasted from a file arrives whole; one copied from memory arrives as a summary (the
   4.7.0 and 4.9.0 gates both did that, where the template asks for every line).
   A reply with no `VERDICT:` line is not a review: start the reviewer once more with the same
   two facts, and use that reply.
   `VERDICT: FAIL`, or a second reply with no verdict line, is `FAIL`.
-- **Step 5 — migrations.** A migration is a changed file under `db/migrate/`, `migrations/`,
-  `priv/repo/migrations/`, `alembic/`, `prisma/migrations/`, or a changed `*.sql`. "Written
+- **Step 5 — migrations.** The script lists each changed migration file. "Written
   down" means a `down`/reverse in the migration itself, or a rollback note in the spec or the
   pull request. A migration with neither is `FAIL`.
 - **Step 6 — decisions.** Read each `## Decision:` in `design.md` that is not marked
   superseded. Its reversal condition must be a metric, an event or a threshold. "If it turns
   out wrong" or no clause at all is `FAIL`; name the decision. An honest "no clear reversal
   condition identified" is `PASS`. No `design.md`, or no decisions: `PASS — none recorded`.
-- **Step 7 — the tree.** Uncommitted work is not shipped work. Use the capture from before
-  step 1, not a fresh `git status`. An earlier report for the same slug under
-  `.shipkit/releases/` does not count against it. If the test run left new untracked files,
-  mention them under the evidence as a note — a missing `.gitignore` entry is worth knowing
-  about — but they do not fail the step.
-- **Step 8 — decisions fired.** `decision-check.sh` runs every `**Fired-if.**` command in
-  `.shipkit/decisions/` and the specs' `design.md` files, from the project directory. They
-  come from this repository — the one whose tests step 2 just ran — so running them here adds
-  no trust that step 2 did not already extend. A `FIRED` line is `FAIL`; name the decision. The
-  result stays `NOT READY` until the owner writes a superseding record (`/shipkit:decide`) or
-  says to proceed — then record `PASS — owner said to proceed` with the `FIRED` line quoted. If
-  no user is present, it stays `FAIL`. Quote `MANUAL` and `ERROR` lines under the evidence; they
-  do not fail the step. No records, or none with the line: `PASS — none recorded`.
+- **Step 7 — the tree.** Uncommitted work is not shipped work. The script reads the tree as it
+  was before any step ran; an earlier report for the same slug does not count against it, and
+  files the test run left behind are a note, not a failure.
+- **Step 8 — decisions fired.** A `FIRED` line is `FAIL`; name the decision. The result stays
+  `NOT READY` until the owner writes a superseding record (`/shipkit:decide`) or says to
+  proceed — then record `PASS — owner said to proceed` with the `FIRED` line quoted. If no user
+  is present, it stays `FAIL`.
 
 ## The report
 
 Write `.shipkit/releases/<YYYY-MM-DD>-<slug>.md` in the shape in @reference.md. Its **first
 line is exactly `READY` or `NOT READY`** — `READY` only if all eight steps are `PASS`. A
-`SKIPPED` step makes it `NOT READY`. Then the table of eight results, the count of
-requirements and how many are waived as `[untested]` (from step 1's `WAIVED` lines), the
-commit sha, and the evidence for every step. Then remove the scratch files this run wrote —
-`rm -f "${TMPDIR:-/tmp}"/shipkit-ship-*.out` — the report holds their content. Writing the report
-and removing those files are the only changes you make.
+`SKIPPED` step makes it `NOT READY`. Then the `> Evidence:` line, copied from step 1's
+`EVIDENCE` line, the table of eight results, the commit sha, and the evidence for every step:
+for steps 1, 2, 3, 5, 7 and 8, each block pasted whole from `evidence.md`. Then run `sh "<plugin
+root>/scripts/ship-check.sh" --clean <the scratch directory>`: the report holds its content.
+Writing the report and removing that directory are the only changes you make.
 
-Then tell the user, in a few lines: the first line of the report, each step that did not pass
-and what would fix it, and where the report is. If the capture from before step 1 holds an
+Then tell the user, in a few lines: the first line of the report, the evidence line, each step
+that did not pass and what would fix it, and where the report is. When the `EVIDENCE` line
+reads `tested=0`, say plainly that the result rests on reading alone: no requirement has a test. If the capture from before step 1 holds an
 untracked report for this slug with an earlier date, say that the new report supersedes it, by
 its path, and leave it: deleting it, or keeping it out of the commit, is the user's call.
 
 ## After a READY result
 
-Ask the user whether to set the spec's `> Status:` to `shipped`. Change that one line **only**
-after a yes. If no user is present, do not change it; say that it is still `open`.
+Ask the user whether to set the spec's `> Status:` to `shipped`. Name each requirement the
+report lists under "Requirements changed on this branch" in the question, so the yes is given
+knowing what changed. Change that one line **only** after a yes. If no user is present, do not change it; say that it is still `open`.
 
 ## What this skill never does
 

@@ -1301,9 +1301,18 @@ fi
 # Asks a model (sonnet) to do real work, twice, and each run starts the reviewer agent: a few
 # minutes. The feature is the one the reviewer/all-met eval case builds. What is asserted is
 # the report file and `git status`, read here — not the model's summary.
+# From Sprint 35 the skill runs ship-check.sh and pastes its blocks. ship-check.sh runs first on
+# an untouched copy of the fixture at the same commit, and blocks 1, 2, 3, 7 and 8 of the
+# report must be its blocks, line for line (unittest's "Ran N tests in Xs" time aside). The
+# report carries the > Evidence: line and the triggered-checks count; a third gate, on a copy
+# whose every requirement is waived, carries "> Evidence: 0 of" and its reply says the result
+# rests on reading alone.
+# Cites: gate-as-software/REQ-38 gate-as-software/REQ-39 honest-evidence/REQ-34
+# honest-evidence/REQ-35 honest-evidence/REQ-36 sixth-run/REQ-12
 SG="$WORK/ship"; mkdir -p "$SG"
 (cd "$SG" && bash "$COPY/evals/reviewer/all-met/fixture.sh" >/dev/null 2>&1)
-# The gate ends with rm -f "${TMPDIR:-/tmp}"/shipkit-ship-*.out. Run in the caller's TMPDIR, the
+SG_REF="$WORK/ship-ref"; cp -R "$SG" "$SG_REF"; SG_WV="$WORK/ship-waived"; cp -R "$SG" "$SG_WV"
+# Until 5.4.0 the gate ended with rm -f "${TMPDIR:-/tmp}"/shipkit-ship-*.out. Run in the caller's TMPDIR, the
 # nested gate deleted the scratch files of a gate running at the same time: the spec-goldfish
 # gate lost its test output, review and status capture that way (2026-11-08). A scratch file of
 # that name in the caller's TMPDIR must still be there after the runs, so the nested gate gets
@@ -1334,17 +1343,35 @@ fi
 # reply pasted; 4.7.0's and 4.9.0's gates summarised it). The report's review block holds the
 # reviewer's heading, one row per requirement of the fixture's spec, the count line and the
 # verdict line, as the agent's fixed shape prints them. Cites: run-debts/REQ-9
+# each command block of the report is ship-check.sh's block for the same tree, line for line
+sg_ref_dir=$(TMPDIR="$SG_TMP" sh "$COPY/scripts/ship-check.sh" "$SG_REF" refunds base --test 'python3 -m unittest discover -s tests' 2>/dev/null | sed -n 1p)
+sg_blk() {  # sg_blk <file> <n>: block n, to the next heading or the red-check suggestion; blank lines, fences and the test time dropped
+  awk -v n="$2" '$0 ~ "^### "n"\\. " { on = 1; print; next } on && (/^#{2,3} / || /^Not run, a suggestion: /) { on = 0 } on' "$1" 2>/dev/null \
+    | grep -v '^[[:space:]]*$' | grep -v '^```' | sed -E 's/^(Ran [0-9]+ tests? in )[0-9.]+s$/\1Ns/'
+}
+sg_bk=""
+for b in 1 2 3 7 8; do
+  [ -n "$(sg_blk "$sg_ref_dir/evidence.md" $b)" ] || sg_bk="$sg_bk [ship-check.sh wrote no block $b]"
+  [ "$(sg_blk "$sg_report" $b)" = "$(sg_blk "$sg_ref_dir/evidence.md" $b)" ] \
+    || sg_bk="$sg_bk [block $b differs: report $(sg_blk "$sg_report" $b | sed -n 2,4p | tr '\n' '|') / script $(sg_blk "$sg_ref_dir/evidence.md" $b | sed -n 2,4p | tr '\n' '|')]"
+done
+sed -n '1,8p' "$sg_report" 2>/dev/null | grep -q '^> Evidence: 2 of 3 requirements have a cited test; 1 read only\.$' || sg_bk="$sg_bk [no > Evidence: 2 of 3 line under Checked on]"
+grep -q '^Checks this diff triggered: 0' "$sg_report" 2>/dev/null || sg_bk="$sg_bk [no Checks this diff triggered: 0 line]"
+sh "$COPY/scripts/ship-check.sh" --clean "$sg_ref_dir" >/dev/null 2>&1
+[ -z "$(ls -d "$SG_TMP"/shipkit-ship.* 2>/dev/null)" ] || sg_bk="$sg_bk [the gate left its scratch directory: $(ls -d "$SG_TMP"/shipkit-ship.* | tr '\n' ' ')]"
+if [ -z "$sg_bk" ]; then
+  pass "ship-gate (blocks 1, 2, 3, 7 and 8 are ship-check.sh's, line for line; the Evidence line and the triggered-checks count are there; no scratch directory left)"
+else failc "ship-gate" "$sg_bk"; fi
 sg_rev=$(awk '/^### 4\. / { on = 1; next } /^### 5\. / { on = 0 } on' "$sg_report" 2>/dev/null)
 sg_miss=""
 printf '%s\n' "$sg_rev" | grep -q '^## Review: refunds against' || sg_miss="$sg_miss [## Review: heading]"
 for r in 1 2 3; do printf '%s\n' "$sg_rev" | grep -Eq "^\| *REQ-$r( \(waived\))? *\|" || sg_miss="$sg_miss [REQ-$r row]"; done
 printf '%s\n' "$sg_rev" | grep -q '^Requirements: [0-9]* MET' || sg_miss="$sg_miss [Requirements: count line]"
 printf '%s\n' "$sg_rev" | grep -q '^VERDICT: PASS$' || sg_miss="$sg_miss [VERDICT line]"
-grep -q 'shipkit-ship-review.out' "$COPY/skills/ship/SKILL.md" || sg_miss="$sg_miss [SKILL.md names no review file]"
-[ -z "$(ls "$SG_TMP"/shipkit-ship-*.out 2>/dev/null)" ] || sg_miss="$sg_miss [scratch files left: $(ls "$SG_TMP"/shipkit-ship-*.out | tr '\n' ' ')]"
+grep -q 'review.out' "$COPY/skills/ship/SKILL.md" || sg_miss="$sg_miss [SKILL.md names no review file]"
 [ -f "$SG_SENT" ] || sg_miss="$sg_miss [the nested gate deleted a scratch file in the caller's TMPDIR]"
 if [ -z "$sg_miss" ]; then
-  pass "ship-gate (step 4 pastes the reviewer's reply from shipkit-ship-review.out: heading, three REQ rows, count line and verdict line verbatim; no scratch file left)"
+  pass "ship-gate (step 4 pastes the reviewer's reply from review.out: heading, three REQ rows, count line and verdict line verbatim)"
 else failc "ship-gate" "the review block is condensed or the file is not named:$sg_miss"; fi
 # the same feature with one task unticked
 rm -rf "$SG/.shipkit/releases"
@@ -1358,6 +1385,18 @@ if [ "$sg_first" = "NOT READY" ] && grep -Eq '^\| *3 *\|.*\| *FAIL *\|' "$sg_rep
   pass "ship-gate (one task unticked → report starts NOT READY and step 3 is FAIL)"
 else
   failc "ship-gate" "first line [$sg_first]; step 3 row: $(grep -E '^\| *3 *\|' "$sg_report" 2>/dev/null) — model said: $(tail -6 "$WORK/ship.out")"
+fi
+# every requirement waived: the report says 0 of 3 tested, and the reply says it rests on reading
+sed -e 's/^  amount and return the gateway.s refund number\.$/& [untested: smoke fixture, every requirement waived]/' \
+    -e 's/^  raise `RefundRejected` and shall not call the gateway\.$/& [untested: smoke fixture, every requirement waived]/' \
+    "$SG_WV/.shipkit/specs/refunds/spec.md" > "$WORK/sg-wv.tmp" && mv "$WORK/sg-wv.tmp" "$SG_WV/.shipkit/specs/refunds/spec.md"
+(cd "$SG_WV" && git -c user.email=s@s -c user.name=s commit -qam "waive every requirement")
+SG_KEEP=$SG; SG=$SG_WV; shiprun; SG=$SG_KEEP
+sg_report=$(ls "$SG_WV"/.shipkit/releases/*-refunds.md 2>/dev/null | sed -n 1p)
+if [ -n "$sg_report" ] && sed -n '1,8p' "$sg_report" | grep -q '^> Evidence: 0 of 3' && grep -qi 'reading alone' "$WORK/ship.out"; then
+  pass "ship-gate (every requirement waived: > Evidence: 0 of 3, and the reply says the result rests on reading alone)"
+else
+  failc "ship-gate" "waived: report [$sg_report], evidence line [$(sed -n '1,8p' "$sg_report" 2>/dev/null | grep '^> Evidence')] — model said: $(tail -4 "$WORK/ship.out" | tr '\n' '|')"
 fi
 fi  # /model_check 29
 rm -f "$SG_SENT"
@@ -2880,14 +2919,17 @@ else failc "reviewer-skills" "$rv_fail"; fi
 
 # 74. ship-capture: the gate's pre-step capture has a named home inside its own cleanup. The 4.12
 # gate kept it at /tmp/ship-pre-status.txt and left it there (field-notes-4.12.md §9.3). The
-# skill's text, no claude needed; check 29 runs the gate and sees no scratch file left.
+# skill's text, no claude needed; check 29 runs the gate and sees no scratch file left. From
+# Sprint 35 the capture is ship-check.sh's, in a scratch directory of its own that --clean
+# removes (check 107 runs both); the skill runs the script once, reads step 7 from its block and
+# ends with --clean.
 # Cites: run-again/REQ-4
 sc_ship="$COPY/skills/ship/SKILL.md"; sc_fail=""
-grep -qF 'git status --porcelain > "${TMPDIR:-/tmp}/shipkit-ship-status.out"' "$sc_ship" || sc_fail="$sc_fail [the pre-step does not write shipkit-ship-status.out]"
-grep -E '^\| 7 \|' "$sc_ship" | grep -qF 'shipkit-ship-status.out' || sc_fail="$sc_fail [step 7 does not read it]"
-grep -qF 'rm -f "${TMPDIR:-/tmp}"/shipkit-ship-*.out' "$sc_ship" || sc_fail="$sc_fail [the cleanup no longer covers *.out]"
-grep -qF 'and keep its output' "$sc_ship" && sc_fail="$sc_fail [the old unnamed capture is still there]"
-if [ -z "$sc_fail" ]; then passt "ship-capture (the pre-step writes shipkit-ship-status.out, step 7 reads it, the cleanup's pattern covers it)"
+grep -qF 'Run `sh "<plugin root>/scripts/ship-check.sh" . <slug> <base>` once' "$sc_ship" || sc_fail="$sc_fail [the pre-step does not run ship-check.sh once]"
+grep -E '^\| 7 \|' "$sc_ship" | grep -qF "ship-check.sh\`'s block" || sc_fail="$sc_fail [step 7 is not read from ship-check.sh's block]"
+tr '\n' ' ' < "$sc_ship" | tr -s ' ' | grep -qF 'scripts/ship-check.sh" --clean <the scratch directory>' || sc_fail="$sc_fail [the report step does not end with ship-check.sh --clean]"
+grep -qF 'shipkit-ship-' "$sc_ship" && sc_fail="$sc_fail [a shipkit-ship-*.out file is still named]"
+if [ -z "$sc_fail" ]; then passt "ship-capture (the skill runs ship-check.sh once, reads step 7 from its block, and removes its scratch directory with --clean)"
 else failc "ship-capture" "$sc_fail"; fi
 
 # 75. setup-rule-count: setup's word for how many rules it copies matches the files it copies, so
@@ -3117,15 +3159,17 @@ else failc "walk-sentence" "walk.md's opening comment still reads: $(printf '%s\
 # 85. ship-write-path: step 4 gave the Write tool "${TMPDIR:-/tmp}/shipkit-ship-review.out", and
 # Write takes a literal path, so the 5.1 gate wrote /tmp/… while every Bash step used $TMPDIR
 # (field-notes-5.1.md §9.4). The gate prints the path first and gives Write what it printed; the
-# table's row 4 names no path for it to copy. Read from step 4 and row 4, lines joined so a wrap
-# cannot hide a phrase. No claude needed. Cites: gate-on-setup/REQ-2
+# table's row 4 names no path for it to copy. From Sprint 35 the reply goes to review.out in
+# ship-check.sh's scratch directory, whose path the script printed as its first line. Read from
+# step 4 and row 4, lines joined so a wrap cannot hide a phrase. No claude needed.
+# Cites: gate-on-setup/REQ-2
 sw_ship="$COPY/skills/ship/SKILL.md"; sw_fail=""
 sw_step=$(awk '/^- \*\*Step 4 — the reviewer/ { on = 1 } /^- \*\*Step 5 — / { on = 0 } on' "$sw_ship" | tr '\n' ' ' | tr -s ' ')
-printf '%s\n' "$sw_step" | grep -qF "printf '%s\n' \"\${TMPDIR:-/tmp}/shipkit-ship-review.out\"" || sw_fail="$sw_fail [step 4 does not print the path first]"
-printf '%s\n' "$sw_step" | grep -qF 'to the path it printed' || sw_fail="$sw_fail [step 4 does not give Write the printed path]"
+printf '%s\n' "$sw_step" | grep -qF 'to `review.out` in the scratch directory' || sw_fail="$sw_fail [step 4 does not give Write review.out in the scratch directory]"
+printf '%s\n' "$sw_step" | grep -qF 'takes a literal path' || sw_fail="$sw_fail [step 4 does not say Write takes a literal path]"
 printf '%s\n' "$sw_step" | grep -qF 'unchanged, to `"${TMPDIR' && sw_fail="$sw_fail [step 4 still gives Write \${TMPDIR}]"
 grep -E '^\| 4 \|' "$sw_ship" | grep -qF '${TMPDIR' && sw_fail="$sw_fail [row 4 still names \${TMPDIR} for the reply]"
-if [ -z "$sw_fail" ]; then passt "ship-write-path (step 4 prints the review file's path, then gives Write the path it printed)"
+if [ -z "$sw_fail" ]; then passt "ship-write-path (step 4 gives Write review.out in the scratch directory the script printed, never a variable)"
 else failc "ship-write-path" "$sw_fail"; fi
 
 # 86. elixir-app: the elixir section's Key Paths wrote `lib/<app>/` into a project's CLAUDE.md,
@@ -3304,10 +3348,12 @@ for gg_want in '`git grep -n`' '`-E` for alternation' 'never write `\|`'; do
   case "$gg_rv" in *"$gg_want"*) ;; *) gg_fail="$gg_fail [reviewer, no: $gg_want]" ;; esac
   case "$gg_sk" in *"$gg_want"*) ;; *) gg_fail="$gg_fail [ship, no: $gg_want]" ;; esac
 done
-gg_cmd=$(sed -n 's/^| 3 | Tasks ticked | `\([^`]*\)`.*/\1/p' "$COPY/skills/ship/SKILL.md")
-gg_cmd=${gg_cmd%%; echo*}
+# From Sprint 35 step 3 is run by ship-check.sh: its command is read from the script, with the
+# spec's folder put in for $SPECDIR, and row 3 of the skill names the script's block.
+grep -E '^\| 3 \|' "$COPY/skills/ship/SKILL.md" | grep -qF "ship-check.sh\`'s block" || gg_fail="$gg_fail [row 3 is not read from ship-check.sh's block]"
+gg_cmd=$(sed -n 's/^ *\(git grep -n --untracked .*tasks\.md"\) .*/\1/p' "$COPY/scripts/ship-check.sh" | head -1)
 case "$gg_cmd" in "git grep -n --untracked "*) ;; *) gg_fail="$gg_fail [step 3 is not git grep -n --untracked: $gg_cmd]" ;; esac
-gg_run=$(printf '%s' "$gg_cmd" | sed 's/<slug>/demo/g')
+gg_run=$(printf '%s' "$gg_cmd" | sed 's|"\$SPECDIR/tasks\.md"|.shipkit/specs/demo/tasks.md|')
 GG="$WORK/gitgrep"; mkdir -p "$GG/.shipkit/specs/demo"
 (cd "$GG" && git init -q && git -c user.email=s@s -c user.name=smoke commit -q --allow-empty -m init)
 printf -- '- [x] **T1** done\n- [ ] **T2** open\n' > "$GG/.shipkit/specs/demo/tasks.md"
