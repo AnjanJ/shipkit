@@ -564,6 +564,10 @@ follows it on *any* substantive commit it makes — not only when you invoke the
 - **Substantive** change → subject + body: **What** changed, **Why** it exists, **How** and the
   decisions made (including alternatives rejected), and a **Test plan** (the command run and
   what you observed). Plus **Risk/Rollback**, **Follow-ups**, and **Refs** where they apply.
+- **Every** message ends with one `Verified:` line, written after reading the result — `tests
+  (<command> → exit 0)`, `gate (<report file>)`, `brief-verify (<slug>/<task>)`, `ran (<the
+  verify-run.sh line>)` or `none (<reason>)` — as its last paragraph, after any `Refs` line, where
+  git reads it as a trailer (5.4.0). See [The commit gate](#the-commit-gate).
 
 ```
 /shipkit-workflows:commit                     # inspect the tree and commit it well
@@ -603,7 +607,10 @@ Audits for modernization opportunities. Read-only — does not modify files.
 
 ### /shipkit-workflows:migration-plan — Dependency Migration Planning
 
-Plans major upgrades with impact analysis. Plan only — does not execute.
+Plans major upgrades with impact analysis. Plan only — does not execute. Where behaviour must
+stay the same, the plan's first step (5.4.0) is a differential test: before any version changes,
+it runs the old and the new version on the same inputs and compares what they give, with a list
+of the differences that are meant, each with the changelog line that announces it.
 
 ```
 /shipkit-workflows:migration-plan rails 7.1 8.0
@@ -690,6 +697,14 @@ If any finding was `fixed`, the goldfish reads once more; never more than two re
 Say "no goldfish" to skip it, and `Goldfish: skipped on the owner's word (<date>)` is recorded.
 The design, the goldfish's reply and each disposition then go to the Plan Mode gate together.
 
+**Tests named by kind, and run by the recorded command (5.4.0).** On approval the skill asks
+where the feature's tests live and writes the `> Tests:` line. A task's `Test:` line starts
+with a tag for the kind of test its requirement calls for — `[property]`, `[e2e]` or
+`[differential]`: a rule that must always hold gets `[property]`, a round trip `[property]` or
+`[e2e]`, and a requirement of neither shape the smallest test that fails without it, untagged.
+Each `Done when` names the command `test-command.sh` prints, the one setup recorded; with no
+record, the skill asks you once.
+
 ---
 
 ### /shipkit:ship — Is It Ready? With Evidence
@@ -719,8 +734,18 @@ command, its exit code, the last lines of its output, and the reviewer's whole r
 merges, tags or edits code; on `NOT READY` it lists what to fix and stops. Playbook 4 shows a
 real `NOT READY` report.
 
+**What the report carries (5.4.0).** Under its first line, `> Evidence:` says how many
+requirements have a cited test and how many were only read (`2 of 3 requirements have a cited
+test; 1 read only.`); when none has a test, the reply says plainly that the result rests on
+reading alone. Step 2's block ends with `Ran the change:` and each commit on the branch stamped
+`Verified: ran (…)`, quoted as the committer's word, or a line saying none is. The reviewer's
+reply adds two sections, quoted whole: the requirements this branch changed, and the
+`.shipkit/checks.md` items its diff triggered, with a count line (`Checks this diff triggered: 1
+(1 BROKEN, 0 HELD, 0 CANNOT TELL), reported and not judged`). Neither changes the verdict.
+
 **The gate's commands, as scripts.** Three scripts do what the gate's command steps do, without
-a model. The skill does not call them yet; you can run them yourself.
+a model. Since 5.4.0 the skill runs `ship-check.sh` once and pastes its blocks into the report,
+so a command step is the script's result, not a model's account of it; you can run them yourself.
 
 ```sh
 sh "<plugin root>/scripts/test-command.sh" .                     # the test command setup recorded
@@ -768,6 +793,12 @@ noticed), writes `.shipkit/escapes/NNNN-<slug>.md`, and — where the spec was a
 corrects the requirement, sets the spec back to `open`, and adds a task whose test **fails
 now**. It does not fix the code; that task does. Escapes from the last 30 days appear in the
 portfolio digest, by cause.
+
+**The second of a kind becomes a check (5.4.0).** When an earlier record names the same cause and
+its spec's `Paths:` share a file or folder with this one's, the skill drafts one item for
+`.shipkit/checks.md` (see [Checks that a diff triggers](#checks-that-a-diff-triggers)): a trigger
+read from a diff, what to check, and both records on its `From:` line. It writes the item only
+on your yes. A first escape of its kind proposes no check.
 
 ### /shipkit:decide — Capture a Decision Record
 
@@ -951,6 +982,7 @@ sh "<plugin root>/scripts/spec-diff.sh" . refunds <base-ref> # against a commit 
 The baseline is `spec.md` at the base ref; for a spec written on its own branch, it is the first
 commit after the base ref in which its `> Status:` reads `open`. The script exits 1 when it
 prints a `REQ-` line, 0 otherwise, and 64 on wrong usage. It blocks nothing and changes no file.
+The ship gate's reviewer runs it (5.4.0) and says in a few words what each edit did.
 
 ### Checks that a diff triggers
 
@@ -983,7 +1015,9 @@ it is judged by, and an item added on a branch takes effect after it merges. `--
 file you are writing and prints `BAD-ITEM C<n> <reason>` for an item with a line missing, a
 trigger of neither kind, or a source on its `From:` line that does not exist; a source is each
 comma-separated entry there, and its first word is a path. The script blocks nothing and changes
-no file. Nothing runs it for you yet: it is a command you run by hand.
+no file. The ship gate's reviewer runs it (5.4.0) and marks each triggered item `HELD`,
+`BROKEN` or `CANNOT TELL` with `path:line`; a `BROKEN` item is reported and does not change the
+verdict. `/shipkit:escape` drafts an item when a second escape of the same kind comes in.
 
 ### Red at base
 
@@ -1019,6 +1053,23 @@ Your files, index, branches and stash are not touched, and the scratch copy is r
 way out, an interrupt included. The script is run by hand. It is not a step of the ship gate and
 exits 0 whichever line it prints; `ship-check.sh` only names the command, as the last line of its
 evidence.
+
+### Run the change
+
+Tests say the code does what they ask; running the app says it starts and answers.
+`verify-run.sh` starts your application on a free port, waits until it answers, makes one request,
+stops everything it started, and prints one line: `RAN <status> <path>` with the status line and
+at most ten body lines under it, `EXITED <code>` with the application's last output, or
+`NOT-READY after <s> s`. `RAN` is not a pass: read the status and the body.
+
+```sh
+sh "<plugin root>/scripts/verify-run.sh" --start 'bin/rails server -b 127.0.0.1 -p "$PORT"' --request /up --env RAILS_ENV=test
+```
+
+The rails, elixir and static overlays ship a `/verify` skill that runs it with the stack's start
+command (rails since 5.4.0); like every overlay skill it is installed only when you say yes to
+the overlay's skills at setup. Stamp the commit `Verified: ran (<the line>)`, and the ship
+report quotes it under `Ran the change:`.
 
 ### The commit gate
 
@@ -1196,7 +1247,9 @@ gives one verdict per requirement — `MET` (with the code's and the test's `pat
 `Paths:`) and **decisions not followed** (`contradicted`, `partly built`, `not built`). Its
 last line is `VERDICT: PASS` only if every requirement is `MET` and no decision is
 `contradicted`. It does not look for general bugs, style, performance or security, and says so:
-use `/code-review` for those.
+use `/code-review` for those. Since 5.4.0 it adds two sections that do not change the verdict:
+**requirements changed on this branch** (from `spec-diff.sh`) and **checks this diff triggered**
+(from `checks-match.sh`, each `HELD`, `BROKEN` or `CANNOT TELL`).
 
 ### goldfish
 

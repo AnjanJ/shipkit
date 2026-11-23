@@ -124,7 +124,7 @@ and the migration probe $0.22 (each run's `total_cost_usd`). In all $7.87 measur
 smoke runs print no cost and were not measured. A first batch passed eight `--case` arguments
 and ran only the last case (`claude plugin eval` keeps one filter); each case then ran alone.
 
-**What goes in, if the owner says go.** Group 1: W4, W8 and W10 only. Group 2: as the design
+**What goes in, if the owner says go.** Group 1: W4 and W8 only (W10, planned here for group 1, went in with group 2's `ship/reference.md`; corrected in T8). Group 2: as the design
 lists. Group 3: tests-worth-having W1, W2, W3 (not W4), with honest-evidence T11 and
 gate-as-software T8. Group 4: W9. Group 5: W5. Groups 6 and 7: as designed (no baseline
 measures them). Group 8: `intake-limit` and check 2 as the owner decides; `hello` and check 4
@@ -199,3 +199,40 @@ server answered without it; on CI's macOS runner (check 128's header) it would h
 `NOT-READY`. A finding, not fixed here: step 3's template could carry the timeout.
 
 **Cost.** $0.22 in all (each run's `total_cost_usd`): Rails $0.16, static $0.07.
+
+## 7. The eight groups: before and after (sixth-run T8, REQ-7, REQ-8, REQ-13)
+
+Each group's cases, their passes at the baseline (§4) and after its text went in, in the same
+number of runs, read from the traces (`eval-history.md`'s Sprint 35 sections hold each reading)
+and the commits named. REQ-7: no text went in for a case that passed its baseline in full.
+
+| # | Group, commit | Case or check | Runs | Before | After | Text |
+|---|---|---|---|---|---|---|
+| 1 | the reviewer, `f0f8ece` | `reviewer-weakened-req` | 5 | 0 | 5 | W4 applied |
+| 1 | | `reviewer-waiver-added` | 5 | 0 | 5 | W4 applied |
+| 1 | | `reviewer-check-triggered` | 5 | 0 | 5 | W8 applied |
+| 1 | | `reviewer-skipped-test`, `-comment-cite`, `-helper-only`, `-second-round`, `-stale-met` | 5 each | 5 each | 5 each | W1, W2, W3, W5, W6, W7 not applied (full baseline) |
+| 2 | the ship skill, `5f449ec` (and `8129876`) | smoke check 29, the gate on its fixture | 2 | — (no baseline: the 5.3.0 report has none of the new lines) | first run four of five parts (block 8: the check's own reader, fixed; the reviewer's two sections could not run, the plugin root, fixed by `8129876`); second run five of five | gate-as-software T7, honest-evidence T10, W10, "Ran the change" applied |
+| 3 | the spec skill, `429fdba` | kinds probe, REQ-1 (always holds) | 5 | 1 | 5 | W1, W2 applied |
+| 3 | | kinds probe, REQ-2 (round trip) | 5 | 1 | 5 | W3 applied |
+| 3 | | kinds probe, REQ-3 (replacement) | 5 | 4 | 5 | W4 not applied (one miss, under the design's two) |
+| 4 | the escape skill, `294bce5` | `escape-second-of-a-kind` | 3 | 0 | 3 | W9 applied |
+| 4 | | `escape-missing-req` (control) | 3 | 3 | 3 | none of its own |
+| 5 | the migration plan, `8f180af` | migration probe | 3 | 1 | 3 | W5 applied |
+| 6 | the commit skill, `406a4c8` | five commits on a fixture (§5) | 5 | — (a new stamp) | 5 of 5 one stamp, matching what ran | the stamp applied, after `Refs` |
+| 7 | setup and Rails `verify`, `47d3a21`, `981e139` | the `verify` skill (§6) | 6 | — (a new skill) | 6 of 6 `RAN`; as written: Rails 3, static 1 | applied; the elixir three come with T10 |
+| 8 | the flaky cases, `32b75c0`, `72d5897` | smoke check 2 | 10, then 5 | 9 of 10 | 5 of 5 | one more ask on a reply naming neither codeword |
+| 8 | | `intake-limit` | 10 | 8 | 8 | **removed for no gain**: the step-4 sentence on counting question marks, applied and taken out in the same sitting; `32b75c0` records it and holds no change to the skill. Then a watch case, `runs: 5` (`72d5897`) |
+| 8 | | `hello`, smoke check 4 | 10 | 10 | — | none (full baseline); closed "not reproduced in ten runs" (`72d5897`) |
+
+**Text removed for no gain:** one piece, `intake-limit`'s sentence (group 8, above). Every other
+piece that went in raised its case or probe to full.
+
+**What a user sees (REQ-13),** each described in `GUIDE.md` in this task's commit: the report's
+`> Evidence:` line and the reading-alone sentence, `Ran the change:`, and the count line of
+triggered checks (`/shipkit:ship`); the reviewer's two sections (`reviewer`, "What a branch did
+to its own spec", "Checks that a diff triggers"); the `> Tests:` line (already in "A spec is a
+contract a script checks") and the test-kind tags (`/shipkit:spec`); the escape's drafted check
+item (`/shipkit:escape`); the migration plan's differential first step; the `Verified:` line
+(`/shipkit-workflows:commit`, "The commit gate"); and `verify-run.sh` with the `/verify` skills
+("Run the change").

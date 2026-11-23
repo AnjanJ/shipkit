@@ -54,7 +54,7 @@ numbers-as-data T9 and misses-to-checks T15 (in T-REL).
   - Test: none: `~/code/test` read with `GIT_OPTIONAL_LOCKS=0` (`git status --short`, `git branch`, `git worktree list`); `git clone --no-hardlinks` into `~/.cache/shipkit-rails-run-7`, a throwaway branch; Ruby 4.0.6's `bin` first on `PATH`; `bundle check` (a miss stops for the owner's word); `RAILS_ENV=test bin/rails db:prepare`; then, on the owner's yes, three `sonnet` sessions of the `verify` skill there and three on check 128's static fixture; `~/code/test` read again
   - After: T6
   - Done when: `eval-results-5.4.md` gives six runs' outcome lines and whether each followed the skill as written; `field-notes-5.4.md` gives the three Rails `RAN` lines (or "could not run" and why) and both readings of `~/code/test`, identical
-- [ ] **T8** The groups' record: before and after, and the text that came out → REQ-7, REQ-8, REQ-13
+- [x] **T8** The groups' record: before and after, and the text that came out → REQ-7, REQ-8, REQ-13
   - Files: docs/design/eval-results-5.4.md, README.md, GUIDE.md, docs/staff-guide.md
   - Test: none: read from the ledger and `git log` once group 8 is committed
   - After: T7
