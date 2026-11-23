@@ -4,6 +4,11 @@ All notable changes to Shipkit are documented here. Newest first. Every entry op
 **What changed for you**, in plain words; the ledger — which decision, which number, which
 file — follows it (from 2026-10-22; the three entries before it carry the paragraph too).
 
+## [Unreleased]
+
+The full smoke suite, once, at `f8db68a` (2026-11-23, `sh scripts/smoke.sh </dev/null`):
+`smoke: 278 passed (36 text-only), 0 skipped (model), 0 failed`.
+
 ## [5.3.0] — 2026-11-08
 
 **What changed for you.** Before `/shipkit:spec` shows you a design, a new agent reads the spec cold.

@@ -59,7 +59,7 @@ numbers-as-data T9 and misses-to-checks T15 (in T-REL).
   - Test: none: read from the ledger and `git log` once group 8 is committed
   - After: T7
   - Done when: `eval-results-5.4.md` has, for each of the eight groups, each case's passes before and after in the same run count, and each piece of text removed for no gain with its commit; no text went in for a case at full baseline; each behaviour a group switched on is in `README.md`, `GUIDE.md` or `docs/staff-guide.md`
-- [ ] **T9** The full smoke suite, once (S35-T4) → REQ-18
+- [x] **T9** The full smoke suite, once (S35-T4) → REQ-18
   - Files: CHANGELOG.md, docs/design/eval-results-5.4.md
   - Test: `sh scripts/smoke.sh </dev/null` once, on the owner's yes; each failure read from its output first (rule 30), fixed in its own commit, then that check alone: `--only` for a model check, the sliced check for a text-only one
   - After: T8

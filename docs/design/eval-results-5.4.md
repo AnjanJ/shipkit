@@ -249,3 +249,12 @@ contract a script checks") and the test-kind tags (`/shipkit:spec`); the escape'
 item (`/shipkit:escape`); the migration plan's differential first step; the `Verified:` line
 (`/shipkit-workflows:commit`, "The commit gate"); and `verify-run.sh` with the `/verify` skills
 ("Run the change").
+
+## 8. The full smoke suite, once (sixth-run T9, REQ-18), on the owner's yes
+
+`sh scripts/smoke.sh </dev/null` at `f8db68a`, 2026-11-23, 16:04 to 16:14 UTC, the model checks
+included: `smoke: 278 passed (36 text-only), 0 skipped (model), 0 failed`, exit 0. No check
+failed, so nothing was read or fixed (rule 30). The suite prints no cost; it was not measured.
+1Password was checked to sign before the run (a signed probe commit), since the fixtures' commits
+sign through the owner's git config. The output is kept in
+`~/.cache/shipkit-sixth-run-keep/sixth-t9-smoke.out`.
