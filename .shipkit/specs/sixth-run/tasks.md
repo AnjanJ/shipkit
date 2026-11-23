@@ -49,7 +49,7 @@ numbers-as-data T9 and misses-to-checks T15 (in T-REL).
   - Test: scripts/smoke.sh checks 130 (`verify-skills`, gains `vk_one rails` with check 67's arguments), 67 (`skills-flag`, 5 skills) and 69 (`skills-cut`, 5 and `ships 5 skills`). Shown failing before the skill and setup's text go in
   - After: T5
   - Done when: `sh scripts/smoke.sh --no-model </dev/null` → exit 0, checks 67, 69 and 130 `PASS`; `context-cost.md` gives the Rails skill's bytes; lint 0/0
-- [ ] **T7** The `verify` runs on the static fixture and the DevConnect clone → REQ-14, REQ-16, REQ-17
+- [x] **T7** The `verify` runs on the static fixture and the DevConnect clone → REQ-14, REQ-16, REQ-17
   - Files: docs/design/eval-results-5.4.md, docs/design/field-notes-5.4.md
   - Test: none: `~/code/test` read with `GIT_OPTIONAL_LOCKS=0` (`git status --short`, `git branch`, `git worktree list`); `git clone --no-hardlinks` into `~/.cache/shipkit-rails-run-7`, a throwaway branch; Ruby 4.0.6's `bin` first on `PATH`; `bundle check` (a miss stops for the owner's word); `RAILS_ENV=test bin/rails db:prepare`; then, on the owner's yes, three `sonnet` sessions of the `verify` skill there and three on check 128's static fixture; `~/code/test` read again
   - After: T6

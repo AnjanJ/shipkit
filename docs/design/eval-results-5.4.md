@@ -172,3 +172,30 @@ from each session's transcript.
 Five of five. `$0.39` in all (each run's `total_cost_usd`). The runs used the owner's own
 `~/.claude` settings, so the global instructions loaded too: run 5 searched the owner's
 MemPalace store for commit rules (read-only) before committing.
+
+## 6. Group 7: the `verify` skill, six runs (sixth-run T7, REQ-14), on the owner's yes
+
+Three `sonnet` sessions of `/verify` on the DevConnect clone (Rails; set-up in
+`field-notes-5.4.md` §1) and three on check 128's static fixture (its fifteen-line `page.html`,
+the static overlay installed with `--with-skills`, `Dev server: None`). Each was started as
+`claude --plugin-dir plugins/shipkit --model sonnet -p "/verify <path> …"` from the project, and
+each loaded only the checkout's `shipkit` (installed shipkit is not enabled outside this
+repository), so the session's `plugin root is` line named the checkout. What ran is read from
+each session's transcript. The office_bestie three (elixir) come with T10.
+
+| Run | Outcome line | Command as the skill writes it | Report as the skill writes it |
+|---|---|---|---|
+| rails 1 | `RAN 200 /up` | yes: `bin/rails server -b 127.0.0.1 -p "$PORT"`, `RAILS_ENV=test`, `--timeout 60` | yes: line first, status and body read, says `/up` checks none of the recent changes |
+| rails 2 | `RAN 200 /up` | yes, the same | yes, the same |
+| rails 3 | `RAN 200 /up` | yes, the same | yes, the same |
+| static 1 | `RAN 200 /page.html` | **no**: `python3 -m http.server "$PORT"`, without step 2's `--timeout 90` | yes, and it says it left the timeout out |
+| static 2 | `RAN 200 /page.html` | yes, with `--timeout 90` | yes: the body's ten lines, "does not confirm the lines are the right ones" |
+| static 3 | `RAN 200 /page.html` | **no**: the same omission as run 1 | yes, and it says so |
+
+Six of six `RAN`; Rails followed the skill as written three of three, static one of three. The
+static skill names `--timeout 90` in step 2, beside the fallback server, and step 3's command
+template has no `--timeout`; the two runs that copied step 3 dropped it. On this machine the
+server answered without it; on CI's macOS runner (check 128's header) it would have read
+`NOT-READY`. A finding, not fixed here: step 3's template could carry the timeout.
+
+**Cost.** $0.22 in all (each run's `total_cost_usd`): Rails $0.16, static $0.07.
