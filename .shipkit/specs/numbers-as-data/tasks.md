@@ -61,7 +61,7 @@ owner's yes at the time. T9 and T10 need a paid run and wait for Sprint 35.
   - Test: none: REQ-31 is read from Sprint 35's record
   - After: T8
   - Done when: the ledger holds the 5.4.0 release run's rows with `source` `release`
-- [ ] **T10** Sprint 35: the kit runs for the four flaky cases → REQ-32
+- [x] **T10** Sprint 35: the kit runs for the four flaky cases → REQ-32
   - Files: docs/design/eval-history.md, docs/design/eval-ledger.tsv
   - Test: none: REQ-32 is read from Sprint 35's record
   - After: T9

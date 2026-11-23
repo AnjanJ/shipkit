@@ -258,7 +258,7 @@ was written at `1f3ace4`, and the cut of 2b changed one other row; only those ro
 | eval | holdout-reviewer-helper-only | never | nothing | $0.28 | no |  |
 | eval | holdout-reviewer-skipped-test | never | nothing | $0.28 | no |  |
 | eval | intake-answered | never | nothing | $0.28 | no |  |
-| eval | intake-limit | never | nothing | $0.28 | no |  |
+| eval | intake-limit | never | nothing | $0.47 | no |  |
 | eval | intake-nongoal | never | nothing | $0.28 | no |  |
 | eval | intake-trivial | never | nothing | $0.28 | no |  |
 | eval | reviewer-all-met | never | reviewer-missing-req | $0.28 | no |  |

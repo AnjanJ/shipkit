@@ -22,10 +22,10 @@ traces (`docs/design/eval-results-5.4.md` §4; after-runs under `~/.cache/shipki
 
 | Case | Baseline | Read from the traces | Outcome |
 |---|---|---|---|
-| `hello` | 10 of 10 | no run failed; the misses of 5.1.0 and 5.2.0 kept no trace | none yet: no failure to read in ten runs |
-| `intake-limit` | 8 of 10 | both misses ask three numbered questions holding five parts; the grader counts as the skill says | a changed sentence tried and removed: see below |
+| `hello` | 10 of 10 | no run failed; the misses of 5.1.0 and 5.2.0 kept no trace | closed: not reproduced in ten runs (the owner, 2026-11-22) |
+| `intake-limit` | 8 of 10 | both misses ask three numbered questions holding five parts; the grader counts as the skill says | a watch case: five runs, 3 of 5 to pass (the owner, 2026-11-22); the sentence tried and removed, see below |
 | smoke check 2, `rules-skip` (`haiku`) | 9 of 10 | the miss replied `NONE`; the hook did not inject twice | a corrected check: one more ask on a reply naming neither codeword; 5 of 5 after |
-| smoke check 4, `agents` (`haiku`) | 10 of 10 | no run failed | none yet: no failure to read in ten runs |
+| smoke check 4, `agents` (`haiku`) | 10 of 10 | no run failed | closed: not reproduced in ten runs (the owner, 2026-11-22) |
 
 **`intake-limit`'s sentence.** On the owner's yes, step 4 of `skills/intake/SKILL.md` gained
 "Before you send them, count the question marks; more than four means a question to cut or
@@ -33,6 +33,16 @@ merge." Ten runs after: 8 of 10 ($1.60), no more than before. Runs 1 and 8 faile
 (judges FAIL FAIL FAIL each): run 1 asks three numbered questions holding five question marks.
 By REQ-8 of `sixth-run` the sentence came out in the same sitting; the skill is as at `v5.3.0`.
 The case still has no outcome of rule 30's kinds; it goes to the owner.
+
+**The owner's outcomes,** 2026-11-22 ("yes to all"), applied 2026-11-23. `intake-limit` becomes a
+watch case with no text change: `runs: 5` in its `case.yaml`, so it passes at 3 of 5 as the
+sixteen others do, and its row in `scripts/evals-map.tsv` reads `watch` (the ledger already sets
+`watch` for a case run five times). The reason: its misses are a model counting question marks
+inside numbered questions, 8 of 10 with the sentence and without, and the grader counts as the
+skill says; at 3 runs one such miss fails a release, at 5 runs it takes three. The trim audit's
+cost for it goes from $0.28 to $0.47, as the other watch cases read. `hello` and smoke check 4
+close as "not reproduced in ten runs": neither failed in ten, and their earlier misses kept no
+trace to read. The release run reads them again; a new failure reopens each, with its trace.
 
 ## Sprint 35: test kinds and the migration plan, before and after (tests-worth-having T10, 2026-11-22)
 

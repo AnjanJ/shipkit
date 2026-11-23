@@ -4,7 +4,7 @@ Cases that measure whether shipkit changes what Claude does. They run with `clau
 (Claude Code 2.1.269 or later) and make real model calls on your account.
 
 ```sh
-bash scripts/evals.sh                 # every case: 3 runs, the 16 watch cases 5
+bash scripts/evals.sh                 # every case: 3 runs, the 17 watch cases 5
 bash scripts/evals.sh --case hello    # one case
 bash scripts/evals.sh --group stacks  # one group: the cases named stacks-* (4.2.0)
 ```
