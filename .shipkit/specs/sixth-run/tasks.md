@@ -44,7 +44,7 @@ numbers-as-data T9 and misses-to-checks T15 (in T-REL).
   - Test: scripts/smoke.sh check 131 (`commit-gate`), extended, text-only: `commit/SKILL.md` names the five forms `tests (`, `gate (`, `brief-verify (`, `ran (`, `none (` and the paragraph of its own. Shown failing before the text goes in; then five commits through the skill on a scratch fixture, on the owner's yes
   - After: T4
   - Done when: `sh scripts/smoke.sh --no-model </dev/null` → exit 0, check 131 `PASS`; `eval-results-5.4.md` gives each of the five commits' stamp and whether it matches what ran; lint 0/0
-- [ ] **T6** Group 7: the Rails `verify` skill, setup's count and table → REQ-9, REQ-10
+- [x] **T6** Group 7: the Rails `verify` skill, setup's count and table → REQ-9, REQ-10
   - Files: plugins/shipkit/stacks/rails/.claude/skills/verify/SKILL.md, plugins/shipkit/skills/setup/SKILL.md, scripts/smoke.sh, docs/design/context-cost.md
   - Test: scripts/smoke.sh checks 130 (`verify-skills`, gains `vk_one rails` with check 67's arguments), 67 (`skills-flag`, 5 skills) and 69 (`skills-cut`, 5 and `ships 5 skills`). Shown failing before the skill and setup's text go in
   - After: T5

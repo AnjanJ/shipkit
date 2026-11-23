@@ -18,7 +18,7 @@ no `CLAUDE.md`, no `.claude/`, no `.shipkit/`; the plugin at `plugins/shipkit` (
 | `skills-core` | 3,969 | the `description:` line of each of 17 `plugins/shipkit/skills/*/SKILL.md` | **≤ 2,950** (W3: 10 skills; the plan's draft said 2,400 — the eight skills W3 does not touch total 2,535 on their own and lint caps a description at 300, so the owner amended the ceiling on 2026-10-30; after W3 the row reads 2,894) |
 | `skills-workflows` | 1,598 | the same for 6 `plugins/shipkit-workflows/skills/*/SKILL.md` | ≤ 1,900 (7 skills; `commit` joins) |
 | `agents` | 1,720 | the `description:` line of each of 7 agents (6 core, `test-analyzer`) | ≤ 1,000 (W4: 4 agents) — after W4 the row reads 991 (3 core + `test-analyzer`); **≤ 1,075 since spec-goldfish** (2026-11-08, the owner's word in its intake): `goldfish`'s one line, 82 bytes, for an agent only `/shipkit:spec` starts — the row reads 1,073 (4 core + `test-analyzer`) |
-| `overlay-skills` | 0 | whole files of the skills setup installed under the project's `.claude/skills/`, read from the manifest `.claude/rules/shipkit/.installed` | 0 by default (W6: installed on a flag) — **after S21-T1 a Rails install without `--with-skills` reads 0** (with it: six skills and 17,529 bytes at S21-T1; 4 skills, 11,758 bytes, since `d39025c` cut `deploy-check` and `safety-check`, re-measured 2026-11-20) |
+| `overlay-skills` | 0 | whole files of the skills setup installed under the project's `.claude/skills/`, read from the manifest `.claude/rules/shipkit/.installed` | 0 by default (W6: installed on a flag) — **after S21-T1 a Rails install without `--with-skills` reads 0** (with it: six skills and 17,529 bytes at S21-T1; 4 skills, 11,758 bytes, since `d39025c` cut `deploy-check` and `safety-check`, re-measured 2026-11-20; 5 skills, 13,084 bytes, since Sprint 35 added `verify`) |
 | `overlay-appends` | 0 | the stack sections between `<!-- shipkit:stack:X -->` markers in the project's `CLAUDE.md` | audited line by line (W7) — **after S21-T2** a Rails project's section is 1,388 bytes (was 1,651), a FastAPI project's 1,012 (was 2,507; its Django lines now load only on Django files) |
 | `rules-always-on` | 2,979 | `rules/shipkit.md` + `spec-driven.md` + `decisions.md` as shipped | ≤ 3,000, lint-held; the text does not change in this plan (two skill names move with W3) |
 
@@ -59,14 +59,14 @@ this one, `CLAUDE_PLUGIN_ROOT=<root> scripts/context-cost.sh <project>`.
 |---|---:|---:|---:|---:|---:|
 | `elixir` | 0 | 2,075 (1 skill) | 3,465 (2 skills) | 1,390 | 278 |
 | `static` | 0 | 2,674 (1 skill) | 4,133 (2 skills) | 1,459 | 250 |
-| `rails` | 0 | 11,758 (4 skills) | 11,758 (4 skills) | none until Sprint 35 | — |
+| `rails` | 0 | 11,758 (4 skills) | 13,084 (5 skills) | 1,326 | 272 |
 
 A project that installs the skills pays the whole file in its `overlay-skills` row, and the
 description line (counted as the script counts one: the text after `description:` and its
 newline) is the part listed in every session. Both descriptions are under lint's 300
 characters (247 and 275). A project installed without `--with-skills` pays nothing. The Rails
-`verify` skill waits for Sprint 35 (`running-the-change`'s design, "Waiting text"), and would
-add about as much as elixir's.
+`verify` skill came in Sprint 35 (`sixth-run` T6), measured 2026-11-23 the same way: 1,326
+bytes, a description of 269 characters, and a Rails install with the flag 11,758 → 13,084.
 
 On 2026-11-21 the static skill's fallback gained `--timeout 90` and a sentence on the name lookup `python3 -m http.server` makes before it listens (35 to 70 s on CI's macOS runner): the file went from 1,284 to 1,459 bytes and a static install with the flag from 3,958 to 4,133. Its description line is unchanged.
 

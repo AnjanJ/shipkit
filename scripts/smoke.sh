@@ -2746,10 +2746,11 @@ else failc "agents-four" "context-cost agents: $af_row (+ test-analyzer $af_wf);
 # 67. skills-flag: an overlay's skills install only on --with-skills (thinning plan W6). A Rails
 # install without the flag writes the rules and the CLAUDE.md section, copies no skill, records
 # no skill in the manifest, and says how many it skipped; with the flag (before the positional
-# arguments, the contract unchanged) the four skills and their manifest rows as before;
-# unsetup-remove.sh removes exactly the installed set in each case; the setup skill asks once,
-# names the count, and takes "no skills" when non-interactive. No claude needed.
+# arguments, the contract unchanged) the five skills (four, and /verify since sixth-run T6) and
+# their manifest rows; unsetup-remove.sh removes exactly the installed set in each case; the setup
+# skill asks once, names the count, and takes "no skills" when non-interactive. No claude needed.
 # Cites: overlays-and-eve/REQ-1 overlays-and-eve/REQ-2 overlays-and-eve/REQ-3 overlays-and-eve/REQ-4
+# Cites: sixth-run/REQ-9
 sf_args='TEST_COMMAND="bundle exec rspec" TEST_FRAMEWORK=RSpec DATABASE=PostgreSQL RAILS_ARCHITECTURE=MVC API_MODE=no FRONTEND=Hotwire'
 SF="$WORK/skills-flag-off"; mkdir -p "$SF"; printf '# demo\n' > "$SF/CLAUDE.md"
 sh "$COPY/scripts/install-rules.sh" "$COPY" "$SF" >/dev/null 2>&1
@@ -2757,16 +2758,16 @@ sf_err=$(eval sh "$COPY/scripts/install-stack.sh" "$COPY" rails "$SF" $sf_args 2
 sf_skills=$(ls -d "$SF"/.claude/skills/*/ 2>/dev/null | wc -l | tr -d ' ')
 sf_man=$(grep -c "$(printf '\t')\.claude/skills/" "$SF/.claude/rules/shipkit/.installed" 2>/dev/null)
 if [ "$sf_rc" -eq 0 ] && [ "$sf_skills" -eq 0 ] && [ "${sf_man:-0}" -eq 0 ] && [ -f "$SF/.claude/rules/shipkit/rails/rails.md" ] \
-   && grep -q 'shipkit:stack:rails' "$SF/CLAUDE.md" && printf '%s\n' "$sf_err" | grep -q '4 skill.*--with-skills'; then
-  pass "skills-flag (without the flag: rules and the section, no skill copied or recorded, one line names the 4 skipped and the flag)"
+   && grep -q 'shipkit:stack:rails' "$SF/CLAUDE.md" && printf '%s\n' "$sf_err" | grep -q '5 skill.*--with-skills'; then
+  pass "skills-flag (without the flag: rules and the section, no skill copied or recorded, one line names the 5 skipped and the flag)"
 else failc "skills-flag" "without the flag: rc=$sf_rc skills=$sf_skills manifest-skill-rows=${sf_man:-0} stderr: $(printf '%s' "$sf_err" | tr '\n' '|' | cut -c1-200)"; fi
 SF2="$WORK/skills-flag-on"; mkdir -p "$SF2"; printf '# demo\n' > "$SF2/CLAUDE.md"
 sh "$COPY/scripts/install-rules.sh" "$COPY" "$SF2" >/dev/null 2>&1
 eval sh "$COPY/scripts/install-stack.sh" --with-skills "$COPY" rails "$SF2" $sf_args >/dev/null 2>&1; sf2_rc=$?
 sf2_skills=$(ls -d "$SF2"/.claude/skills/*/ 2>/dev/null | wc -l | tr -d ' ')
 sf2_man=$(grep -c "$(printf '\t')\.claude/skills/" "$SF2/.claude/rules/shipkit/.installed" 2>/dev/null)
-if [ "$sf2_rc" -eq 0 ] && [ "$sf2_skills" -eq 4 ] && [ "${sf2_man:-0}" -ge 4 ] && grep -q 'bundle exec rspec' "$SF2/.claude/skills/new-feature/SKILL.md"; then
-  pass "skills-flag (--with-skills before the positional arguments: the four skills installed and recorded, placeholders filled)"
+if [ "$sf2_rc" -eq 0 ] && [ "$sf2_skills" -eq 5 ] && [ "${sf2_man:-0}" -ge 5 ] && grep -q 'bundle exec rspec' "$SF2/.claude/skills/new-feature/SKILL.md"; then
+  pass "skills-flag (--with-skills before the positional arguments: the five skills installed and recorded, placeholders filled)"
 else failc "skills-flag" "with the flag: rc=$sf2_rc skills=$sf2_skills manifest-skill-rows=${sf2_man:-0}"; fi
 sh "$COPY/scripts/unsetup-remove.sh" "$SF" --yes >/dev/null 2>&1; sh "$COPY/scripts/unsetup-remove.sh" "$SF2" --yes >/dev/null 2>&1
 if [ ! -d "$SF/.claude/rules/shipkit" ] && [ ! -d "$SF2/.claude/rules/shipkit" ] && [ ! -d "$SF2/.claude/skills/new-feature" ] && [ -f "$SF/CLAUDE.md" ]; then
@@ -2806,9 +2807,10 @@ else failc "appends-trimmed" "rails.md or react.md lacks paths: (rails: $(sed -n
 # 69. skills-cut: two Rails overlay skills the W8 audit found said by the loop or the rules are
 # gone (deploy-check, safety-check — the owner's yes, 2026-10-30); release carries their two
 # unique lines (brakeman, asset compilation) in its Phase 1; --with-skills rails installs the
-# four that remain and the setup text names four. Decision 0004 is a five-part record that
+# four that remain and /verify (sixth-run T6), and the setup text names five, with /verify in the
+# bases table's rails, elixir and static rows. Decision 0004 is a five-part record that
 # decision-check lists; 0003 is marked amended, not deleted. No claude needed.
-# Cites: overlays-and-eve/REQ-9 overlays-and-eve/REQ-10
+# Cites: overlays-and-eve/REQ-9 overlays-and-eve/REQ-10 sixth-run/REQ-10
 sc_fail=""
 for d in deploy-check safety-check; do [ -e "$COPY/stacks/rails/.claude/skills/$d" ] && sc_fail="$sc_fail [$d still shipped]"; done
 grep -qi 'brakeman' "$COPY/stacks/rails/.claude/skills/release/SKILL.md" || sc_fail="$sc_fail [release lacks brakeman]"
@@ -2817,9 +2819,12 @@ SC="$WORK/skills-cut"; mkdir -p "$SC"; printf '# demo\n' > "$SC/CLAUDE.md"
 sh "$COPY/scripts/install-rules.sh" "$COPY" "$SC" >/dev/null 2>&1
 sh "$COPY/scripts/install-stack.sh" --with-skills "$COPY" rails "$SC" TEST_COMMAND="bundle exec rspec" TEST_FRAMEWORK=RSpec DATABASE=PostgreSQL RAILS_ARCHITECTURE=MVC API_MODE=no FRONTEND=Hotwire >/dev/null 2>&1
 sc_n=$(ls -d "$SC"/.claude/skills/*/ 2>/dev/null | wc -l | tr -d ' ')
-[ "$sc_n" -eq 4 ] || sc_fail="$sc_fail [with-skills rails installed $sc_n skills, expected 4]"
-grep -q 'ships 4 skills' "$COPY/skills/setup/SKILL.md" || sc_fail="$sc_fail [setup text does not say 4 skills]"
-if [ -z "$sc_fail" ]; then pass "skills-cut (deploy-check and safety-check gone; release carries brakeman and the asset line; --with-skills rails installs 4; setup says 4)"
+[ "$sc_n" -eq 5 ] || sc_fail="$sc_fail [with-skills rails installed $sc_n skills, expected 5]"
+grep -q 'ships 5 skills (`/new-feature`, `/release`, `/verify`, two knowledge bases)' "$COPY/skills/setup/SKILL.md" || sc_fail="$sc_fail [setup text does not say 5 skills with /verify]"
+for sc_b in rails elixir static; do
+  grep "^| \`$sc_b\` |" "$COPY/skills/setup/SKILL.md" | head -1 | cut -d'|' -f3 | grep -q '`/verify`' || sc_fail="$sc_fail [the bases table's $sc_b row has no /verify]"
+done
+if [ -z "$sc_fail" ]; then pass "skills-cut (deploy-check and safety-check gone; release carries brakeman and the asset line; --with-skills rails installs 5; setup says 5, and its bases table names /verify for rails, elixir and static)"
 else failc "skills-cut" "$sc_fail"; fi
 if [ -f "$ROOT/.shipkit/decisions/0004-overlay-skills-flag.md" ] && grep -q '^\*\*Falsifiability\.\*\*' "$ROOT/.shipkit/decisions/0004-overlay-skills-flag.md" \
    && grep -q '^\*\*Fired-if\.\*\*' "$ROOT/.shipkit/decisions/0004-overlay-skills-flag.md" \
@@ -5741,9 +5746,10 @@ if [ -z "$vt_fail" ]; then pass "verify-run-ten (ten runs in a row on one static
 else failc "verify-run-ten" "$vt_fail [$(vr_diag)]"; fi
 
 # 130. verify-skills: the elixir and static overlays ship a verify skill, installed only on
-# --with-skills, with the arguments those overlays needed before (running-the-change T3). The
-# Rails overlay gets none in this sprint: checks 67 and 69 still hold it to four skills.
-# Cites: running-the-change/REQ-13 running-the-change/REQ-15
+# --with-skills, with the arguments those overlays needed before (running-the-change T3). Since
+# sixth-run T6 the Rails overlay ships one too, with check 67's arguments; its skill names
+# bin/rails server on $PORT as the start command and verify-run.sh as the script.
+# Cites: running-the-change/REQ-13 running-the-change/REQ-15 sixth-run/REQ-9
 VK="$WORK/verify-skills"; mkdir -p "$VK"; vk_fail=""
 vk_one() {  # vk_one <stack> <KEY=value…>: the skill's description, then installs without and with --with-skills
   vk_stack=$1; shift
@@ -5768,9 +5774,15 @@ vk_one() {  # vk_one <stack> <KEY=value…>: the skill's description, then insta
 }
 vk_one elixir ELIXIR_FRAMEWORK=Phoenix ELIXIR_FRONTEND=LiveView APP_NAME=my_app TEST_COMMAND="mix test"
 vk_one static BUNDLER=None DEV_SERVER=None
+vk_one rails TEST_COMMAND="bundle exec rspec" TEST_FRAMEWORK=RSpec DATABASE=PostgreSQL RAILS_ARCHITECTURE=MVC API_MODE=no FRONTEND=Hotwire
+vk_r="$COPY/stacks/rails/.claude/skills/verify/SKILL.md"
+if [ -f "$vk_r" ]; then
+  grep -qF -- "--start 'bin/rails server -b 127.0.0.1 -p \"\$PORT\"'" "$vk_r" || vk_fail="$vk_fail [rails: the start command is not bin/rails server on PORT]"
+  grep -qF 'scripts/verify-run.sh' "$vk_r" || vk_fail="$vk_fail [rails: verify-run.sh not named]"
+fi
 vk_lint=$(python3 "$ROOT/scripts/lint.py" 2>&1 | grep 'skills/verify/SKILL.md')
 [ -z "$vk_lint" ] || vk_fail="$vk_fail [lint: $(printf '%s\n' "$vk_lint" | head -2 | tr '\n' '|')]"
-if [ -z "$vk_fail" ]; then pass "verify-skills (elixir and static ship a verify skill with a description of 300 characters or fewer, installed as it is on --with-skills and not without, with no new install argument, and lint names neither)"
+if [ -z "$vk_fail" ]; then pass "verify-skills (elixir, rails and static ship a verify skill with a description of 300 characters or fewer, installed as it is on --with-skills and not without, with no new install argument; the rails one starts bin/rails server on PORT through verify-run.sh; lint names none)"
 else failc "verify-skills" "$vk_fail"; fi
 
 # 131. commit-gate: a PreToolUse command that looks for a Verified: stamp on a commit's message
