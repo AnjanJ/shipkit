@@ -5780,6 +5780,9 @@ else failc "verify-skills" "$vk_fail"; fi
 # Cites: running-the-change/REQ-18 running-the-change/REQ-19 running-the-change/REQ-20
 # running-the-change/REQ-21 running-the-change/REQ-22 running-the-change/REQ-23
 # running-the-change/REQ-24 running-the-change/REQ-25
+# Its text part (sixth-run T5) reads the commit skill: the five stamp forms, and the stamp as the
+# message's last paragraph, after any Refs line, where git reads it as a trailer.
+# Cites: sixth-run/REQ-11
 CGS="$COPY/scripts/commit-gate.sh"; CG="$WORK/commit-gate"; mkdir -p "$CG"; cg_fail=""
 CGH="$CG/home"; CGL="$CGH/commit-gate.log"
 cg_json() {  # cg_json <compact|indented> <session id, or - for none> <command> [cwd, or - for none]
@@ -5864,6 +5867,14 @@ else
   if [ -z "$cg_fail" ]; then pass "commit-gate (off by default and for every call that is not a commit; observe logs an unstamped commit; enforce blocks twice a session, then passes; a stamp in any -m part passes; a message it cannot see passes with an unseen row; its own errors exit 0; compact and indented JSON alike)"
   else failc "commit-gate" "$cg_fail"; fi
 fi
+CGK="$ROOT/plugins/shipkit-workflows/skills/commit/SKILL.md"; cgk_fail=""
+for cg_f in 'tests (<command> → exit 0)' 'gate (<report file>)' 'brief-verify (<slug>/<task>)' 'ran (<the verify-run.sh line>)' 'none (<reason>)'; do
+  grep -qF "\`Verified: $cg_f\`" "$CGK" 2>/dev/null || cgk_fail="$cgk_fail [no Verified: $cg_f]"
+done
+grep -q 'one paragraph of its own, a single line' "$CGK" 2>/dev/null || cgk_fail="$cgk_fail [no paragraph of its own]"
+grep -q "the message's last paragraph, after any \`Refs\` line" "$CGK" 2>/dev/null || cgk_fail="$cgk_fail [not the last paragraph, after Refs]"
+if [ -z "$cgk_fail" ]; then passt "commit-gate (the commit skill names the five Verified: forms, each with its parenthesis, as one paragraph of its own, the message's last, after any Refs line)"
+else failc "commit-gate" "text:$cgk_fail"; fi
 
 # 132. commit-gate-hook: hooks.json runs the gate as a second command on the Bash matcher,
 # beside the secret guard (running-the-change T6). With the gate unset, a commit that stages

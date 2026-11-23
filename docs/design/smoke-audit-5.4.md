@@ -1,7 +1,8 @@
 # Smoke audit 5.4 — the assertions that only read wording
 
 > Written 2026-11-17, in Sprint 29 (`.shipkit/specs/honest-evidence/`, task T8, REQ-33), from
-> `scripts/smoke.sh` as it stood then.
+> `scripts/smoke.sh` as it stood then. One row added since: check 131's text part (2026-11-23,
+> `.shipkit/specs/sixth-run/`, T5).
 
 Some of the smoke suite's assertions run a script and read what it did. Others start a model and
 read the file it wrote. A third kind only reads the wording of a skill, an agent or a rule: it
@@ -34,7 +35,7 @@ which requirements rest on wording alone.
   by looking.
 - Anything inside a check that starts a model.
 
-## The 35 assertions
+## The 36 assertions
 
 | Check | Name | What it asserts | Reads | Cites | What else stands behind those requirements |
 |---|---|---|---|---|---|
@@ -73,10 +74,11 @@ which requirements rest on wording alone.
 | 91 | `git-grep` | the gate searches with git grep -n, -E, never \\/; step 3 reads an untracked tasks.md | `agents/reviewer.md`, `skills/ship/SKILL.md`, `skills/ship/reference.md` | users-machine/REQ-4, users-machine/REQ-5, users-machine/REQ-6 | **nothing else** |
 | 94 | `goldfish-agent` | sonnet, read-only, no Agent; reads spec and design only, ignores all but the slug; TESTABLE/UNCLEAR rows,… | `agents/goldfish.md` | spec-goldfish/REQ-1, spec-goldfish/REQ-2, spec-goldfish/REQ-3, spec-goldfish/REQ-4, spec-goldfish/REQ-5, spec-goldfish/REQ-6, spec-goldfish/REQ-7, spec-goldfish/REQ-21 | **nothing else** |
 | 95 | `spec-goldfish-step` | Q2 starts shipkit:goldfish with the slug before the Plan Mode gate; reply to a file, whole; dispositions;… | `skills/spec/SKILL.md`, `skills/spec/reference.md` | spec-goldfish/REQ-8, spec-goldfish/REQ-9, spec-goldfish/REQ-10, spec-goldfish/REQ-11, spec-goldfish/REQ-12, spec-goldfish/REQ-13, spec-goldfish/REQ-14, spec-goldfish/REQ-15 | **nothing else** |
+| 131 | `commit-gate` | the commit skill names the five Verified: forms, each with its parenthesis, as one paragraph of its own, the message's last, after any Refs line | `shipkit-workflows/skills/commit/SKILL.md` | running-the-change/REQ-18, running-the-change/REQ-19, running-the-change/REQ-20, running-the-change/REQ-21, running-the-change/REQ-22, running-the-change/REQ-23, running-the-change/REQ-24, running-the-change/REQ-25, sixth-run/REQ-11 | 1 assertion(s) of this check that run something |
 
 ## What the table says
 
-35 of the 247 assertions in the script only read wording. 18 of them belong to a
+On 2026-11-17, 35 of the 247 assertions in the script only read wording. 18 of them belong to a
 check that has no assertion of another kind and whose requirements nothing else cites: for those,
 the wording is all the proof there is. They are the first candidates for a behaviour check or an
 eval case, and Sprint 34's prune reads this file for that (`docs/plans/verifier-sprint-plan.md`,

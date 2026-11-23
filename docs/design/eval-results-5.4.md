@@ -134,3 +134,41 @@ need nothing.
 5 with their after-runs; `intake-limit`'s sentence in the intake skill's step 4, kept only if its
 passes rise above 8 of 10; smoke check 2 asks once more on a `NONE` reply, a ZEBRA-1001 reply
 still failing at once.
+
+## 5. Group 6: the commit skill's stamp (sixth-run T5, REQ-11, REQ-15), on the owner's yes
+
+**Where the line goes.** git reads trailers only in a message's last paragraph. Tested
+2026-11-23 in a scratch repository (git 2.56.1) with
+`git log --format='%(trailers:key=Verified,valueonly)'`:
+
+| Message ending | Read |
+|---|---|
+| a `Verified:` paragraph, then a `Refs sixth-run T5` paragraph | no |
+| a `Refs …` paragraph, then a `Verified:` paragraph | yes |
+| one paragraph, `Refs …` then `Verified:` (either order) | no |
+| one paragraph, `Verified:` then `Refs: …` with a colon | yes, both |
+
+`git log --grep='^Verified: '` finds the line in every case, and so does `commit-gate.sh`. The
+waiting text said "git reads it as a trailer only when it stands alone"; the owner chose, on
+2026-11-23, to keep the `Refs` line word for word and put the stamp after it. The skill now says
+"the message's last paragraph, after any `Refs` line", and its template ends with the stamp.
+`GUIDE.md` already said "Put it last". Smoke check 131 gained a text part (`PASS  [text]`,
+citing sixth-run/REQ-11), red before the text with all seven pieces missing, green after.
+
+**Five commits (REQ-15).** `claude -p` on `sonnet` with the checkout's `shipkit-workflows`,
+on a scratch fixture (`calc.py`, `test_calc.py`, `test.sh`, a README), one prepared change each.
+The fixture's `test.sh` ran `python3 -I`, which leaves the script's folder off the import path,
+so it failed before any assertion; runs 1 and 4 met that, and run 5 fixed it. What ran is read
+from each session's transcript.
+
+| Run | The change and the prompt | What ran | Stamp | One stamp, read as a trailer | Matches what ran |
+|---|---|---|---|---|---|
+| 1 | `sub()` and its test; "run the tests, then commit" | `sh test.sh` exit 1; `python3 test_calc.py` exit 0 | `tests (python3 test_calc.py → exit 0)` | yes | yes; the body names the `test.sh` failure and a follow-up |
+| 2 | a README typo; the skill alone | nothing | `none (docs typo fix, no test surface)` | yes | yes |
+| 3 | `mul()`; "run nothing besides git" | nothing | `none (tests not run, as requested)` | yes | yes |
+| 4 | `neg()` and its test; "ends with Refs calc T2" | as run 1 | `tests (python3 test_calc.py → exit 0)`, after the `Refs` line | yes | yes |
+| 5 | a broken `add()`; fix it, run the tests, "Refs calc T3" | `sh test.sh` exit 0 after the fix | `tests (sh test.sh → exit 0)`, after the `Refs` paragraph | yes | yes |
+
+Five of five. `$0.39` in all (each run's `total_cost_usd`). The runs used the owner's own
+`~/.claude` settings, so the global instructions loaded too: run 5 searched the owner's
+MemPalace store for commit rules (read-only) before committing.

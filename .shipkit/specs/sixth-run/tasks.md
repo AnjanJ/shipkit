@@ -39,7 +39,7 @@ numbers-as-data T9 and misses-to-checks T15 (in T-REL).
   - Test: scripts/smoke.sh check 29 (`ship-gate`), as gate-as-software T7 extends it: step 2's block in the model's report, `Ran the change:` lines included, is found line for line in `ship-check.sh`'s `evidence.md`
   - After: T3
   - Done when: the line is under `### 2. Tests` in the template, in the commit of group 2 or the one after it; group 2's three gates on the fixture are read; `bash scripts/lint.sh` → 0/0
-- [ ] **T5** Group 6: the commit skill's `Verified:` paragraph, and five commits → REQ-11, REQ-15
+- [x] **T5** Group 6: the commit skill's `Verified:` paragraph, and five commits → REQ-11, REQ-15
   - Files: plugins/shipkit-workflows/skills/commit/SKILL.md, scripts/smoke.sh, docs/design/eval-results-5.4.md, GUIDE.md
   - Test: scripts/smoke.sh check 131 (`commit-gate`), extended, text-only: `commit/SKILL.md` names the five forms `tests (`, `gate (`, `brief-verify (`, `ran (`, `none (` and the paragraph of its own. Shown failing before the text goes in; then five commits through the skill on a scratch fixture, on the owner's yes
   - After: T4
