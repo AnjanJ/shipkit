@@ -5748,7 +5748,8 @@ else failc "verify-run-ten" "$vt_fail [$(vr_diag)]"; fi
 # 130. verify-skills: the elixir and static overlays ship a verify skill, installed only on
 # --with-skills, with the arguments those overlays needed before (running-the-change T3). Since
 # sixth-run T6 the Rails overlay ships one too, with check 67's arguments; its skill names
-# bin/rails server on $PORT as the start command and verify-run.sh as the script.
+# bin/rails server on $PORT as the start command and verify-run.sh as the script. The static
+# skill's run command carries --timeout 90 (sixth-run T7's finding).
 # Cites: running-the-change/REQ-13 running-the-change/REQ-15 sixth-run/REQ-9
 VK="$WORK/verify-skills"; mkdir -p "$VK"; vk_fail=""
 vk_one() {  # vk_one <stack> <KEY=value…>: the skill's description, then installs without and with --with-skills
@@ -5780,6 +5781,11 @@ if [ -f "$vk_r" ]; then
   grep -qF -- "--start 'bin/rails server -b 127.0.0.1 -p \"\$PORT\"'" "$vk_r" || vk_fail="$vk_fail [rails: the start command is not bin/rails server on PORT]"
   grep -qF 'scripts/verify-run.sh' "$vk_r" || vk_fail="$vk_fail [rails: verify-run.sh not named]"
 fi
+# the static skill's run command itself carries the timeout: two of three runs in sixth-run T7
+# copied the command and left out a timeout named only beside the fallback server
+vk_s="$COPY/stacks/static/.claude/skills/verify/SKILL.md"
+grep -F 'verify-run.sh" --start' "$vk_s" 2>/dev/null | grep -qF -- '--timeout 90' \
+  || vk_fail="$vk_fail [static: the run command has no --timeout 90]"
 vk_lint=$(python3 "$ROOT/scripts/lint.py" 2>&1 | grep 'skills/verify/SKILL.md')
 [ -z "$vk_lint" ] || vk_fail="$vk_fail [lint: $(printf '%s\n' "$vk_lint" | head -2 | tr '\n' '|')]"
 if [ -z "$vk_fail" ]; then pass "verify-skills (elixir, rails and static ship a verify skill with a description of 300 characters or fewer, installed as it is on --with-skills and not without, with no new install argument; the rails one starts bin/rails server on PORT through verify-run.sh; lint names none)"

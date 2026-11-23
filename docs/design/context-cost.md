@@ -58,7 +58,7 @@ this one, `CLAUDE_PLUGIN_ROOT=<root> scripts/context-cost.sh <project>`.
 | Overlay | `overlay-skills` without `--with-skills` | with it, before `verify` (`wc -c` of the other files) | with it, now | the `verify` file | its description line |
 |---|---:|---:|---:|---:|---:|
 | `elixir` | 0 | 2,075 (1 skill) | 3,465 (2 skills) | 1,390 | 278 |
-| `static` | 0 | 2,674 (1 skill) | 4,133 (2 skills) | 1,459 | 250 |
+| `static` | 0 | 2,674 (1 skill) | 4,146 (2 skills) | 1,472 | 250 |
 | `rails` | 0 | 11,758 (4 skills) | 13,084 (5 skills) | 1,326 | 272 |
 
 A project that installs the skills pays the whole file in its `overlay-skills` row, and the
@@ -68,7 +68,7 @@ characters (247 and 275). A project installed without `--with-skills` pays nothi
 `verify` skill came in Sprint 35 (`sixth-run` T6), measured 2026-11-23 the same way: 1,326
 bytes, a description of 269 characters, and a Rails install with the flag 11,758 → 13,084.
 
-On 2026-11-21 the static skill's fallback gained `--timeout 90` and a sentence on the name lookup `python3 -m http.server` makes before it listens (35 to 70 s on CI's macOS runner): the file went from 1,284 to 1,459 bytes and a static install with the flag from 3,958 to 4,133. Its description line is unchanged.
+On 2026-11-21 the static skill's fallback gained `--timeout 90` and a sentence on the name lookup `python3 -m http.server` makes before it listens (35 to 70 s on CI's macOS runner): the file went from 1,284 to 1,459 bytes and a static install with the flag from 3,958 to 4,133. Its description line is unchanged. On 2026-11-23 (Sprint 35, T7's finding) the timeout moved into step 3's command, where two of three runs had left it out: 1,459 to 1,472 bytes, an install with the flag 4,133 to 4,146; the description line unchanged.
 
 ## History
 

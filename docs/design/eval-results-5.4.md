@@ -198,6 +198,19 @@ template has no `--timeout`; the two runs that copied step 3 dropped it. On this
 server answered without it; on CI's macOS runner (check 128's header) it would have read
 `NOT-READY`. A finding, not fixed here: step 3's template could carry the timeout.
 
+**Fixed, on the owner's yes (2026-11-23).** Step 3's command now ends `--timeout 90`, with the
+reason under it; smoke check 130 reads the timeout on the command's own line (red before, green
+after). Three more sessions on a fresh copy of the fixture, the same command line:
+
+| Run | Outcome line | Command as the skill writes it | Report as the skill writes it |
+|---|---|---|---|
+| static 4 | `RAN 200 /page.html` | yes, with `--timeout 90` | yes |
+| static 5 | `RAN 200 /page.html` | yes, with `--timeout 90` | yes |
+| static 6 | `RAN 200 /page.html` | yes, with `--timeout 90` | yes |
+
+Three of three as written, against one of three before. $0.13 (run 4 $0.088, the others mostly
+cache).
+
 **Cost.** $0.22 in all (each run's `total_cost_usd`): Rails $0.16, static $0.07.
 
 ## 7. The eight groups: before and after (sixth-run T8, REQ-7, REQ-8, REQ-13)
@@ -220,7 +233,7 @@ and the commits named. REQ-7: no text went in for a case that passed its baselin
 | 4 | | `escape-missing-req` (control) | 3 | 3 | 3 | none of its own |
 | 5 | the migration plan, `8f180af` | migration probe | 3 | 1 | 3 | W5 applied |
 | 6 | the commit skill, `406a4c8` | five commits on a fixture (§5) | 5 | — (a new stamp) | 5 of 5 one stamp, matching what ran | the stamp applied, after `Refs` |
-| 7 | setup and Rails `verify`, `47d3a21`, `981e139` | the `verify` skill (§6) | 6 | — (a new skill) | 6 of 6 `RAN`; as written: Rails 3, static 1 | applied; the elixir three come with T10 |
+| 7 | setup and Rails `verify`, `47d3a21`, `981e139` | the `verify` skill (§6) | 6 | — (a new skill) | 6 of 6 `RAN`; as written: Rails 3, static 1; static after the timeout fix 3 of 3 | applied, and the static skill's timeout moved into its command; the elixir three come with T10 |
 | 8 | the flaky cases, `32b75c0`, `72d5897` | smoke check 2 | 10, then 5 | 9 of 10 | 5 of 5 | one more ask on a reply naming neither codeword |
 | 8 | | `intake-limit` | 10 | 8 | 8 | **removed for no gain**: the step-4 sentence on counting question marks, applied and taken out in the same sitting; `32b75c0` records it and holds no change to the skill. Then a watch case, `runs: 5` (`72d5897`) |
 | 8 | | `hello`, smoke check 4 | 10 | 10 | — | none (full baseline); closed "not reproduced in ten runs" (`72d5897`) |
