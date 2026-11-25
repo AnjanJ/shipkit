@@ -181,7 +181,7 @@ the static overlay installed with `--with-skills`, `Dev server: None`). Each was
 `claude --plugin-dir plugins/shipkit --model sonnet -p "/verify <path> …"` from the project, and
 each loaded only the checkout's `shipkit` (installed shipkit is not enabled outside this
 repository), so the session's `plugin root is` line named the checkout. What ran is read from
-each session's transcript. The office_bestie three (elixir) come with T10.
+each session's transcript. The office_bestie three (elixir) are below, from T10.
 
 | Run | Outcome line | Command as the skill writes it | Report as the skill writes it |
 |---|---|---|---|
@@ -213,6 +213,26 @@ cache).
 
 **Cost.** $0.22 in all (each run's `total_cost_usd`): Rails $0.16, static $0.07.
 
+**Elixir, on the office_bestie clone (T10, 2026-11-25).** Three sessions of `/verify /health`
+from the clone (`field-notes-5.4.md` §2.9), the test environment and
+`MIX_TEST_PARTITION=_shipkit7` named in the prompt.
+
+| Run | Outcome line | Command as the skill writes it | Report as the skill writes it |
+|---|---|---|---|
+| elixir 1 | `EXITED 1` | yes: `mix phx.server`, `PHX_SERVER=true`, `MIX_ENV=test`, the partition, `--timeout 120` | yes: the line first, "/health" not checked, the cause named, nothing installed |
+| elixir 2 | `EXITED 1` | yes, the same | yes, the same |
+| elixir 3 | `EXITED 1` | yes, the same | yes, the same |
+
+Three of three as written, none `RAN`. The skill's start command is the bare `mix phx.server`,
+which here is the global Elixir 1.20.5 with no Hex ("Could not find an SCM for dependency
+:phoenix"); the project pins 1.20.2 through `mise`. A runner's probe with `mise exec -- mix
+phx.server` read `NOT-READY after 120 s`: the project's test config fixes port 4002
+(`config/test.exs:18`), the case the skill's step 3 names. A finding, not fixed here (REQ-25).
+$0.09 ($0.0675, $0.0139, $0.0125).
+
+REQ-14's nine sessions: six `RAN`, three `EXITED 1`; followed as written seven of nine at first
+(rails 3, static 1, elixir 3), nine of nine after the static fix.
+
 ## 7. The eight groups: before and after (sixth-run T8, REQ-7, REQ-8, REQ-13)
 
 Each group's cases, their passes at the baseline (§4) and after its text went in, in the same
@@ -233,7 +253,7 @@ and the commits named. REQ-7: no text went in for a case that passed its baselin
 | 4 | | `escape-missing-req` (control) | 3 | 3 | 3 | none of its own |
 | 5 | the migration plan, `8f180af` | migration probe | 3 | 1 | 3 | W5 applied |
 | 6 | the commit skill, `406a4c8` | five commits on a fixture (§5) | 5 | — (a new stamp) | 5 of 5 one stamp, matching what ran | the stamp applied, after `Refs` |
-| 7 | setup and Rails `verify`, `47d3a21`, `981e139` | the `verify` skill (§6) | 6 | — (a new skill) | 6 of 6 `RAN`; as written: Rails 3, static 1; static after the timeout fix 3 of 3 | applied, and the static skill's timeout moved into its command; the elixir three come with T10 |
+| 7 | setup and Rails `verify`, `47d3a21`, `981e139` | the `verify` skill (§6) | 6 | — (a new skill) | 6 of 6 `RAN`; as written: Rails 3, static 1; static after the timeout fix 3 of 3 | applied, and the static skill's timeout moved into its command; the elixir three (T10): 3 of 3 as written, each `EXITED 1` on the bare `mix` |
 | 8 | the flaky cases, `32b75c0`, `72d5897` | smoke check 2 | 10, then 5 | 9 of 10 | 5 of 5 | one more ask on a reply naming neither codeword |
 | 8 | | `intake-limit` | 10 | 8 | 8 | **removed for no gain**: the step-4 sentence on counting question marks, applied and taken out in the same sitting; `32b75c0` records it and holds no change to the skill. Then a watch case, `runs: 5` (`72d5897`) |
 | 8 | | `hello`, smoke check 4 | 10 | 10 | — | none (full baseline); closed "not reproduced in ten runs" (`72d5897`) |

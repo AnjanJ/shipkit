@@ -32,6 +32,57 @@ seed the plan after (each item carries a note when a sprint pays it).
 | 6 | 3.7.0 | `Fired-if` commands on decisions and `decision-check.sh`; `portfolio-digest.sh` and `/shipkit:ask --all digest` |
 | 7 | 4.0.0 | The trim audit (five cuts, sixteen trims), lint-held limits, the README around the loop, Playbook 4, this roadmap |
 
+## The verifier plan — Sprints 29–35
+
+Full plan: [`docs/plans/verifier-sprint-plan.md`](docs/plans/verifier-sprint-plan.md), approved
+2026-11-17: what checks the gate's checks, in seven sprints and one release, 5.4.0. Numbers:
+`docs/design/eval-results-5.4.md`, `docs/design/field-notes-5.4.md`.
+
+**Still open after Sprint 35** (the sixth real run's findings, `docs/design/field-notes-5.4.md` §2,
+by section: the owner's Phoenix project, in a clone this time; nothing here was fixed in Sprint 35,
+by `sixth-run/REQ-25`):
+
+- **The elixir `verify` skill starts the bare `mix`** — step 2's `mix phx.server`
+  (`plugins/shipkit/stacks/elixir/.claude/skills/verify/SKILL.md`) ran the global Elixir, which has
+  no Hex, and read `EXITED 1` three times on a project that pins its toolchain with mise. Setup
+  recorded `mise exec --` for the tests on the same project; nothing carries it to the start
+  command. Behind it the project's test config fixes port 4002, so a probe with the prefix read
+  `NOT-READY`, the case step 3 names. The block reads "could not run" there for two reasons (§2.9).
+- **The commit gate cannot see the commit skill's commits** — `commit-gate.sh:19-21` reads a message
+  only from `-m`; the commit skill names no form (`plugins/shipkit-workflows/skills/commit/SKILL.md:86-88`),
+  and the model passed all four messages with `-F -`. Each commit was stamped; the log holds two
+  `unseen` rows, since three commits in one Bash call share one row (§2.7, §2.8).
+- **A second gate on the same date writes over the first report** — the report's name is its date
+  and slug, and `plugins/shipkit/skills/ship/SKILL.md:101-103` leaves in place only a report with
+  an earlier date (§2.11).
+- **The report's step 2 block, cut in one run of two** — `ship/SKILL.md:94-95` says each block is
+  pasted whole; `ship/reference.md:43`'s placeholder, "the last 20 lines of the test command's
+  output", reads as a second cut. Day one kept six of the script's twenty lines, the same-day run
+  all of them. And `ship-check.sh`'s closing line, "Not run, a suggestion: … red-check.sh …", has
+  no place in the template, so neither report carried it (§2.10, §2.11).
+- **A stack section's refresh writes over a project's line** — `install-stack.sh` refreshed the
+  elixir section of `CLAUDE.md` from `ELIXIR_FRONTEND=LiveView` and replaced the project's longer
+  line without saying so; the model put it back through a copy in `/tmp`, which it left there
+  (§2.2).
+- **`test-command.sh --record` where no overlay takes the command: not shown** — the elixir
+  overlay wrote `.test-command` itself, so `gate-as-software` T9's own path did not run; it needs
+  a project with no overlay (§2.2).
+- **The `> Tests:` line came with the drafts** — `plugins/shipkit/skills/spec/SKILL.md:60-66` puts
+  it at approval; the headless run wrote it in the draft. Harmless here (§2.6).
+- **What a second day was for is not built** — misses-to-checks W5 to W7, the reviewer reading an
+  earlier day's report, stayed out (`eval-results-5.4.md` §4), and `sixth-run/REQ-23` was amended
+  on the owner's word to two runs on one date. When W5 to W7 go in, the gate on two dates is the
+  reading to make again (§2.11).
+- **The run's own method** — a fixture committed at the gate's base is read by every step: the
+  intake cited the runner's checks item C1 as support (§2.4). The sentence a headless run puts
+  after a skill's arguments reaches the intake's Request section (§2.4, §2.5; §1's point, now in
+  a file). Both for the next real run's plan.
+- **Small, the model's:** no kind tag on a `Test:` line for two always-or-never requirements
+  (`spec/reference.md:235-241`, §2.6); the goldfish's reply overwritten with a summary (§2.6); GNU
+  `sed -i` and `${PIPESTATUS}` in zsh (§2.6, §2.8); a reviewer count line of "5 NOT MET" over six,
+  which the gate caught (§2.11). **Seen again:** the owner's `cat` and `grep` in the session's
+  shell (§2.2); the version line 5.3.0 on a checkout a sprint on (§2.1).
+
 ## The machine plan — ✅ Sprints 26–28 SHIPPED 2026-11-05 to 2026-11-08 as 5.2.0
 
 Full plan: [`docs/plans/machine-sprint-plan.md`](docs/plans/machine-sprint-plan.md). What the

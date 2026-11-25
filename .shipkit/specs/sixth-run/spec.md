@@ -132,12 +132,17 @@ S35-T-REL); `intake.md` in this folder; the waiting text in
 - **REQ-22.** `field-notes-5.4.md` shall read each of the twelve lines of S35-T5 subtask 4 as
   held, not held or not shown, each with the file and line or the log that shows it. [untested:
   a record, verified by reading]
-- **REQ-23.** The gate shall run on two days on the same tree, the first report left in place,
-  and `field-notes-5.4.md` shall give, for each requirement, the reviewer's mark (`MET`, `NOT
-  MET` or `CANNOT TELL`) on each day, and say for each mark that changed whether the second
-  reply names what changed, as the reviewer's second round asks (misses-to-checks W5 to W7).
+- **REQ-23.** The gate shall run twice on the same tree, the first report kept, and
+  `field-notes-5.4.md` shall give, for each requirement, the reviewer's mark (`MET`, `NOT MET`
+  or `CANNOT TELL`) in each run, and say for each mark that changed whether the second reply
+  names what changed, as the reviewer's second round asks (misses-to-checks W5 to W7).
   [untested: a run, read from its record]
   > *Amended 2026-11-21 at the design gate (goldfish):* "the second round's marks" defined.
+  > *Amended 2026-11-25 on the owner's word (T10):* "on two days" became twice, and "left in
+  > place" became kept. W5 to W7, the only text that reads an earlier day's report, stayed out
+  > (`eval-results-5.4.md` §4), so no reviewer behaviour turns on the date. The second run was
+  > made the same day; its report was written over the first, which the runner restored from
+  > its copy (`field-notes-5.4.md` §2.11).
 - **REQ-24.** `field-notes-5.4.md` shall read back §5's ten lines, each as held or not held with
   its evidence: `git worktree list` and `git branch` of the live repository, read with
   `GIT_OPTIONAL_LOCKS=0`, unchanged from before the run; the development database untouched; no

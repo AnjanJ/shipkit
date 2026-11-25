@@ -64,7 +64,7 @@ numbers-as-data T9 and misses-to-checks T15 (in T-REL).
   - Test: `sh scripts/smoke.sh </dev/null` once, on the owner's yes; each failure read from its output first (rule 30), fixed in its own commit, then that check alone: `--only` for a model check, the sliced check for a text-only one
   - After: T8
   - Done when: every check passes, or each failure has its reading and its fix; the CHANGELOG's `[Unreleased]` entry gives the suite's `smoke: N passed (M text-only)` counts
-- [ ] **T10** The run on a clone of office_bestie (S35-T5, rule 35) → REQ-14, REQ-19, REQ-20, REQ-21, REQ-22, REQ-23, REQ-24, REQ-25, REQ-26
+- [x] **T10** The run on a clone of office_bestie (S35-T5, rule 35) → REQ-14, REQ-19, REQ-20, REQ-21, REQ-22, REQ-23, REQ-24, REQ-25, REQ-26
   - Files: docs/design/field-notes-5.4.md, docs/design/eval-results-5.4.md, ROADMAP.md
   - Test: none: §5's ten lines read to the owner and the start on their word; the live repository's `git worktree list` and `git branch` read with `GIT_OPTIONAL_LOCKS=0`; the clone, its remote removed, a throwaway branch; `mise exec -- mix deps.get`, compile and `MIX_ENV=test MIX_TEST_PARTITION=_shipkit7 mise exec -- mix test`, the count recorded; the nine steps headless on `sonnet` with `--plugin-dir`, setup `--with-skills`; the elixir `verify` skill three times; each step's output copied to `~/.cache/shipkit-real-run-7-out/` as it ends; the gate on two days
   - After: T9
