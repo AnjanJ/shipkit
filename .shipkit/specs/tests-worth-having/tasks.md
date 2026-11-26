@@ -75,7 +75,7 @@ the owner, with the input it failed on, before any change to `spec-check.sh` or 
   - Test: none: REQ-6 and REQ-17 start a model, and REQ-48 and REQ-49 are read from Sprint 35's record
   - After: T9
   - Done when: `eval-history.md` holds, for each of W2 to W5, the probe's reading before, whether the text went in, and the reading after
-- [ ] **T11** Sprint 35: `red-check.sh` is read on the clone of the owner's project → REQ-50
+- [x] **T11** Sprint 35: `red-check.sh` is read on the clone of the owner's project → REQ-50
   - Files: docs/design/eval-history.md
   - Test: none: REQ-50 is read from Sprint 35's record
   - After: T10

@@ -15,6 +15,23 @@ the cases; `scripts/evals.sh` keeps traces unless `EVALS_KEEP=0`.
 
 *Moved 2026-10-08 (Sprint 11, S11-T2):*
 
+## Sprint 35: `red-check.sh` on the owner's project, in a clone (tests-worth-having T11, 2026-11-25)
+
+REQ-50, read from the sixth real run (`docs/design/field-notes-5.4.md` §2.8). It ran on a
+`--no-hardlinks` clone of `~/code/office_bestie` at `96a0cdb`, its remote removed at once
+(§2, "Where it ran"), never on the live checkout: that read the same before and after the run
+(`cmp`, §2.14).
+
+| Task | Command | When | Verdict | Time |
+|---|---|---|---|---|
+| office_bestie `team-day-boundary` T1 | `red-check.sh . team-day-boundary 40beab8 --link deps,_build`, with the recorded command `MIX_ENV=test mise exec -- mix test` | 2026-11-25T10:18:19Z | `RED-AT-BASE` (`TEST test/office_bestie/accounts_test.exs`, exit 0) | 24.8 s |
+
+What the verdict stands on, from its log: the suite at `40beab8` as it is, 2937 passed; with the
+task's test file copied in, 2937 of 2944 passed and 7 failed, the seven new tests on the
+undefined `Accounts.workspace_day_start/2`. Its scratch worktree was gone after. Kept under
+`~/.cache/shipkit-real-run-7-out/run/08-red-check.{out,err,when}`; the time is the log's
+`real 24.78`.
+
 ## Sprint 35: the four flaky cases (numbers-as-data T10, 2026-11-22)
 
 The kit of `.shipkit/specs/numbers-as-data/design.md`, "The kit, for Sprint 35", read from kept
