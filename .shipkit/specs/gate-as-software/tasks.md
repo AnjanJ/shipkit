@@ -43,7 +43,7 @@ holds the text each one applies.
   - Test: scripts/smoke.sh check 29 (`ship-gate`), extended: each of the blocks 1, 2, 3, 7 and 8 in the model's report is found, line for line, in the `evidence.md` that `ship-check.sh` writes for the same fixture at the same commit
   - After: T5
   - Done when: the baseline of Sprint 35 is read by the owner; `sh scripts/smoke.sh --only 29 </dev/null` → check 29 `PASS`, exit 0
-- [ ] **T8** Sprint 35: the spec skill writes the recorded command into each `Done when` → REQ-40
+- [x] **T8** Sprint 35: the spec skill writes the recorded command into each `Done when` → REQ-40
   - Files: plugins/shipkit/skills/spec/SKILL.md
   - Test: none: REQ-40 is read from the record of Sprint 35's real run
   - After: T7
