@@ -43,7 +43,21 @@ Three below it: `digest-attention` 2 of 3 (at its threshold, a pass; `names-prod
 not found in one run's last message); `grandfather-xl-drift` 1 of 3 and `intake-answered` 1 of 3,
 each under its threshold (judge votes FAIL FAIL FAIL on `dict-and-map-wrong` and on
 `cites-the-file`). Both were 3 of 3 at 5.2.0, so neither is below full in two release runs
-running; each is read from its kept traces before anything runs again (rule 30).
+running; each was read from its kept traces, and neither runs again (rule 30). The six traces are
+kept under `~/.cache/shipkit-rel-5.4.0/kept-traces/`. Neither case's text changed since `v5.3.0`
+(`agents/grandfather.md`, `skills/ask/`, `skills/intake/`: no diff).
+
+- `grandfather-xl-drift`: all three replies name the in-process dict at `app/inventory/cache.py:2`;
+  runs 1 and 3 never say that `PROJECT_MAP.md` claims Redis, the grader's second half. Run 2 names
+  the map's line 25 as wrong. The model's: it answered from the code and left the map unchecked.
+  The case read 2 of 3 at 5.1.0 as well.
+- `intake-answered`: run 2 asks whether a partial refund is "capped at the charged total", which
+  `docs/decisions.md` answers ("a refund larger than the original charge is refused"): the
+  model's. Run 1's last message is the note it wrote after its background agent finished ("The
+  background agent finished. It confirms what I found…"), so the grader read that, not the
+  intake: the harness's.
+- Outcome: neither opens a root-cause task yet (rule 23 needs two release runs running). Both are
+  for the next release run to read again.
 
 ## Sprint 35: `red-check.sh` on the owner's project, in a clone (tests-worth-having T11, 2026-11-25)
 
