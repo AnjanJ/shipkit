@@ -48,11 +48,12 @@ holds the text each one applies.
   - Test: none: REQ-40 is read from the record of Sprint 35's real run
   - After: T7
   - Done when: the real run's notes show a `Done when` that holds the recorded command; `bash scripts/lint.sh` → 0 error(s)
-- [ ] **T9** Sprint 35: setup records the command where no overlay takes it → REQ-41
+- [x] **T9** Sprint 35: setup records the command where no overlay takes it → REQ-41
   - Files: plugins/shipkit/skills/setup/SKILL.md
   - Test: none: REQ-41 is read from the record of Sprint 35's real run
   - After: T8
-  - Done when: the real run's notes show a record that the setup skill wrote; `bash scripts/lint.sh` → 0 error(s)
+  - Done when: a run's notes show a record that the setup skill wrote; `bash scripts/lint.sh` → 0 error(s)
+  - Amended on the owner's yes, 2026-11-26: "the real run's notes" became "a run's notes". In the real run the elixir overlay took the command (`docs/design/field-notes-5.4.md` §2.2), so REQ-41's path was read from one session on a fixture no overlay matches (§3)
 - [ ] **T10** Sprint 35: the plugin the judge loads is the last tag's → REQ-42
   - Files: docs/design/eval-history.md
   - Test: none: REQ-42 is one paid session, read from its record

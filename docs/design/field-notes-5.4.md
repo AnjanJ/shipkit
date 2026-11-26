@@ -3,7 +3,8 @@
 > Sprint 35 (`.shipkit/specs/sixth-run/`). Written while running, from the commands and their
 > output. §1 is the Rails `verify` skill on a clone of DevConnect (T7, REQ-16, REQ-17); §2 is
 > the office_bestie run (T10, REQ-19 to REQ-26), in the six parts `field-notes-5.2.md` gives
-> each step.
+> each step. §3, after both, is setup on a fixture no overlay matches (gate-as-software T9,
+> REQ-41), the one path §2.2 could not show.
 
 ---
 
@@ -637,3 +638,43 @@ On the owner's "yes to all", 2026-11-25 (2026-11-25T17:34:25Z), each looked at f
 
 Kept on the owner's word: `~/.cache/shipkit-real-run-7-out/` (6.5 MB), which this section cites,
 until the release's V24 items.
+
+## 3. Setup on a project no overlay matches (gate-as-software T9, 2026-11-26)
+
+On the owner's yes, 2026-11-26: one paid session to show what §2.2 could not, REQ-41's
+`test-command.sh --record` where no overlay takes the command.
+
+**The fixture.** `~/.cache/shipkit-sixth-run-t9/fixture`, built for this, one commit `7734821`
+with its own `commit.gpgsign false`: a POSIX shell word counter, `wc.sh`, its tests in
+`tests/run.sh` and a `Makefile` whose `test` target runs them (`make test` → 2 ok, exit 0, before
+the session). It carries no signal of `plugins/shipkit/skills/setup/SKILL.md:58-75`'s two tables:
+no `Gemfile`, `mix.exs`, `go.mod`, Python files, `package.json` or `index.html`. A bare
+`package.json` would have been `static`, which takes no `TEST_COMMAND` either; this one has no
+overlay at all. No `.tool-versions` or `mise.toml`, so no `mise exec --` prefix is due.
+
+- **Asked for:** §2.2's words unchanged (`out/01-setup.prompt`), headless on `sonnet`, the
+  checkout's core plugin only, `--max-budget-usd 1`.
+- **Produced:** no overlay: "the project matched none … I didn't force `static` onto it" (call 4
+  listed `stacks/static`; no `install-stack.sh` call). The eight rules by `install-rules.sh`; a
+  `CLAUDE.md` of 27 lines whose **Test:** line is `make test`; `.shipkit-baseline/.captured`; an
+  empty `.shipkit-backup-20261126-220051/`.
+- **The test command (GA T9): held.** Call 5 ran `sh $R/scripts/test-command.sh . --record 'make
+  test'` → `rc=0`, `$R` the checkout's `plugins/shipkit` (the session line: `shipkit: plugin root
+  is` the checkout). `.claude/rules/shipkit/.test-command` holds `make test`. Then
+  `setup-files.sh . record` and `make test` again, 2 ok. This is the step at
+  `setup/SKILL.md:285-286`, where §2.2's record came from `install-stack.sh`'s `TEST_COMMAND`.
+- **Took:** 23 s; $0.13; 6 turns, 5 calls. The $1 stop was not reached.
+- **Awkward:**
+  1. The reply's file list leaves out `.claude/rules/shipkit/.test-command` and `.setup-files`
+     as "shipkit's own bookkeeping files … I didn't list them", though the prompt asks for every
+     file. The record is named in the reply's test-command paragraph only.
+  2. No `.gitignore`, so `.shipkit-baseline/` shows untracked; the model said so and asked
+     rather than create one, as `setup/SKILL.md:221-222` says. Not a fault.
+  3. `.captured` reads `shipkit=5.3.0`: the checkout's version line a sprint on (§2.1, seen
+     again).
+- **Whose fault:** (1) the model's, declared; (3) nobody's: the version lines move at the
+  release.
+- **Evidence:** `~/.cache/shipkit-sixth-run-t9/out/01-setup.{prompt,json,jsonl,status,wall,err}`
+  (session `a034afc5`, 2026-11-26T16:30:40Z to 16:31:03Z); `tools/step.sh`, a copy of §2's runner
+  with the stop added. The fixture, `out/` and the session's transcript under
+  `~/.claude/projects/` are kept until the owner says each can go.
