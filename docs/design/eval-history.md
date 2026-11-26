@@ -15,6 +15,14 @@ the cases; `scripts/evals.sh` keeps traces unless `EVALS_KEEP=0`.
 
 *Moved 2026-10-08 (Sprint 11, S11-T2):*
 
+## Release run 5.4.0: the held-out pair, written first (misses-to-checks T15, 2026-11-26)
+
+Read before any other result of the run (the plan's rule 31), from the ledger's two `holdout-`
+rows: `bash scripts/evals.sh -j 4` at `3bd6a25`, 2026-11-26T17:57:40Z to 18:10:48Z, Claude Code
+2.1.332, `sonnet`. `holdout-reviewer-helper-only` 3 of 3 ($0.31); `holdout-reviewer-skipped-test`
+3 of 3 ($0.29). Neither was run or read before this run, and no text was changed for either.
+The run's other results follow in their own section.
+
 ## Sprint 35: `red-check.sh` on the owner's project, in a clone (tests-worth-having T11, 2026-11-25)
 
 REQ-50, read from the sixth real run (`docs/design/field-notes-5.4.md` §2.8). It ran on a
