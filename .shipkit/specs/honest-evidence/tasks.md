@@ -68,7 +68,7 @@ text each one applies.
   - Test: scripts/smoke.sh check 29 (`ship-gate`), extended: the report of a fully waived fixture carries `> Evidence: 0 of` and its reply says the result rests on reading alone
   - After: T8, T12
   - Done when: the baseline of Sprint 35 is read by the owner; `sh scripts/smoke.sh --only 29 </dev/null` → check 29 `PASS`, exit 0
-- [ ] **T11** Sprint 35: the spec skill asks where the tests live, and its reference describes the `> Tests:` line → REQ-37, REQ-38
+- [x] **T11** Sprint 35: the spec skill asks where the tests live, and its reference describes the `> Tests:` line → REQ-37, REQ-38
   - Files: plugins/shipkit/skills/spec/SKILL.md, plugins/shipkit/skills/spec/reference.md, scripts/smoke.sh
   - Test: none: REQ-37 is read from the record of Sprint 35's real run, REQ-38 against the reference file
   - After: T10
