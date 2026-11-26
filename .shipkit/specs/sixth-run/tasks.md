@@ -69,7 +69,7 @@ numbers-as-data T9 and misses-to-checks T15 (in T-REL).
   - Test: none: §5's ten lines read to the owner and the start on their word; the live repository's `git worktree list` and `git branch` read with `GIT_OPTIONAL_LOCKS=0`; the clone, its remote removed, a throwaway branch; `mise exec -- mix deps.get`, compile and `MIX_ENV=test MIX_TEST_PARTITION=_shipkit7 mise exec -- mix test`, the count recorded; the nine steps headless on `sonnet` with `--plugin-dir`, setup `--with-skills`; the elixir `verify` skill three times; each step's output copied to `~/.cache/shipkit-real-run-7-out/` as it ends; the gate on two days
   - After: T9
   - Done when: every step has its six parts; the twelve lines each read; the marks of both days per requirement; §5's ten lines read back with evidence; each finding a ROADMAP line; the clones, the `_shipkit7` database and the copies removed on the owner's yes, each looked at first, and said so
-- [ ] **T11** The roadmap for the plan after (S35-T6) → REQ-27
+- [x] **T11** The roadmap for the plan after (S35-T6) → REQ-27
   - Files: ROADMAP.md
   - Test: `bash scripts/lint.sh` → 0/0; every new item read for a file and a section
   - After: T10
