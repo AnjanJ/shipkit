@@ -23,6 +23,28 @@ rows: `bash scripts/evals.sh -j 4` at `3bd6a25`, 2026-11-26T17:57:40Z to 18:10:4
 3 of 3 ($0.29). Neither was run or read before this run, and no text was changed for either.
 The run's other results follow in their own section.
 
+## Release run 5.4.0, part one: stopped by the usage limit (sixth-run T-REL, 2026-11-26)
+
+`bash scripts/evals.sh -j 4`, traces kept under `~/.cache/shipkit-rel-5.4.0/`, at `3bd6a25` (the
+release prep commit), 2026-11-26T17:57:40Z to 18:10:48Z, Claude Code 2.1.332, `sonnet`: 78 cases,
+787 s, $14.02, exit 1. Started by a watcher once the load average stayed under 5 (2.83 at the
+start), after the owner's Android emulator had held it at 44 to 52.
+
+**The account's 5-hour usage limit stopped it partway.** From some point on each session ended
+`exit 1: You've hit your 5-hour limit`: 35 cases at $0.00, never run (`rules-trivial`, all five
+`scoped-*`, all thirteen `stacks-*`, all sixteen `trap2-*`), and two that ran partly
+(`rules-decision` $0.33, `rules-nontrivial` $0.05). Those 37 rows were not readings, and on the
+owner's yes of 2026-11-26 they were taken out of the ledger before it was committed; the 78-row
+file is kept as `~/.cache/shipkit-sixth-run-rel/eval-ledger.with-cutoff.tsv`. The 37 cases run
+again in part two. The same limit is what cut the session that started this run.
+
+**The 41 that ran.** 38 at full score, the held-out pair among them (written first, above).
+Three below it: `digest-attention` 2 of 3 (at its threshold, a pass; `names-product-and-line`
+not found in one run's last message); `grandfather-xl-drift` 1 of 3 and `intake-answered` 1 of 3,
+each under its threshold (judge votes FAIL FAIL FAIL on `dict-and-map-wrong` and on
+`cites-the-file`). Both were 3 of 3 at 5.2.0, so neither is below full in two release runs
+running; each is read from its kept traces before anything runs again (rule 30).
+
 ## Sprint 35: `red-check.sh` on the owner's project, in a clone (tests-worth-having T11, 2026-11-25)
 
 REQ-50, read from the sixth real run (`docs/design/field-notes-5.4.md` §2.8). It ran on a

@@ -117,7 +117,8 @@ table: four cells moved, the rest agree.
   missing, not a defect caught, so each still reads `never`.
 - Candidates: none new. 29 has failed on a real defect; 107, 67 and 130 each cite requirements
   nothing else cites; no changed check is text-only; no eval cell moved. `9c managed-block`
-  still matches the first rule and goes to the owner again. Nothing cut. The prune-timing
+  still matches the first rule; put to the owner again and kept on the owner's yes of 2026-11-26,
+  for the reason above. Nothing cut. The prune-timing
   record in `.shipkit/specs/sixth-run/design.md` reverses only on a candidate the first pass
   did not hold: none, so it holds.
 
