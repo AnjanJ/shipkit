@@ -4,9 +4,153 @@ All notable changes to Shipkit are documented here. Newest first. Every entry op
 **What changed for you**, in plain words; the ledger — which decision, which number, which
 file — follows it (from 2026-10-22; the three entries before it carry the paragraph too).
 
-## [Unreleased]
+## [5.4.0] — 2026-11-26
 
-The full smoke suite, once, at `f8db68a` (2026-11-23, `sh scripts/smoke.sh </dev/null`):
+**What changed for you.** The gate's evidence now comes from a script, and it says how much was
+tested. `/shipkit:ship` runs `ship-check.sh` for each step that is a command (the spec check, the
+tests, the task list, the migration file list, the clean tree and the decisions that fired) and
+pastes each block from the file the script writes, so the report shows what ran, not what a model
+says it ran. Near its top, one line says how much of the spec is proven:
+`> Evidence: 3 of 8 requirements have a cited test; 0 read only.` And the reviewer is now graded on
+real misses: its eval cases come from what real runs missed (a test that is skipped, a citation in
+a comment, a test of a helper only, a requirement weakened on the branch, a waiver added there),
+and two more were held out of every tuning run until this release's.
+
+**The report says what the branch did to its own spec.** The reviewer runs `spec-diff.sh` and says
+in a few words what each edit did: a requirement the branch reworded, added, removed or excused
+from a test. It runs `checks-match.sh` too, and marks each item of `.shipkit/checks.md` the diff
+triggers `HELD`, `BROKEN` or `CANNOT TELL`, with `path:line`. Neither changes the verdict. A
+commit stamped `Verified: ran (…)` is quoted under `Ran the change:`.
+
+**One test command, recorded once.** `/shipkit:setup` records the test command in
+`.claude/rules/shipkit/.test-command`; the spec skill writes it into every task's `Done when`, and
+the gate's tests run it. On the owner's Phoenix project every `Done when` read
+`MIX_ENV=test mise exec -- mix test <file>`, where 5.2.0's spec copied the project's own command,
+which exits 1 there.
+
+**Where a spec's tests live.** `/shipkit:spec` writes a `> Tests:` line. A citation then counts
+only in those paths, and one anywhere else is named (`CITED-ELSEWHERE`). A citation on or near a
+skip marker is named as well (`SKIPPED-CITE`), as information.
+
+**Three tools you run by hand.** `red-check.sh` says whether a spec's new tests fail on the base
+tree (`RED-AT-BASE`) or pass without the feature (`GREEN-AT-BASE`). `verify-run.sh` starts your
+application on a free port, makes one request and stops what it started; the rails (new in this
+release), elixir and static overlays ship a `/verify` skill around it, installed when you say yes
+to the overlay's skills. The commit skill ends each commit with a `Verified:` line, and
+`commit-gate.sh` looks for it: off unless `SHIPKIT_COMMIT_GATE` is `observe` or `enforce`.
+
+**Smaller.** The spec skill tags a task's `Test:` line with the kind of test that proves it,
+`[property]`, `[e2e]` or `[differential]`; `/shipkit-workflows:migration-plan` starts with a
+differential test where behaviour must stay the same; `/shipkit:escape` drafts an item for
+`.shipkit/checks.md` when a second escape of the same kind comes in; `release-check.sh` names a
+shipped spec changed after its `READY` report.
+
+**What the sixth real run found that this release does not fix.** The elixir `/verify` starts the
+bare `mix`, so on a project that pins its toolchain with `mise` it reads `EXITED 1`. The commit
+gate sees only a message given with `-m`, and the commit skill's commits on that run passed theirs
+with `-F`. A second gate on the same date writes over the first report. Each is a line under "Still
+open after Sprint 35" in `ROADMAP.md`, with the rest.
+
+| What | 5.3.0 | 5.4.0 |
+|---|---|---|
+| A way to run the smoke suite without starting a model | none | `--no-model`, and `--only <check>` |
+| A ship report line saying how many requirements have a cited test | no | `> Evidence:`, under the first line |
+| Files in which a citation counts as a test | any non-Markdown file outside `.shipkit/` and `docs/` | the paths of the spec's `> Tests:` line, when it has one |
+| Live citations here that sit in a comment, named by `spec-check` | 0 of 2 | 0 of 2: neither spec has a `> Tests:` line (`ROADMAP.md`) |
+| A check that names a requirement edited or waived on the branch | none | `spec-diff.sh`, quoted in the report |
+| Gate steps a script runs | 0 of 8 | steps 1, 2, 3, 7 and 8, and step 5's file list |
+| Sources a task or the gate may copy the test command from | 2, on the 5.2 run's project | 1, the record: five `Done when` lines of five on the sixth run |
+| Shipped specs whose `READY` report is checked against a commit | 0 of 31 | all, by `release-check.sh`, reporting only |
+| What judges shipkit's own release gates | the checkout under review | the last tag, through `scripts/judge.sh` |
+| Eval results a script can read | none | a ledger, `docs/design/eval-ledger.tsv` |
+| Cases below full score in two release runs running, with no outcome | 2 (`hello`, `intake-limit`) | 0: `hello` closed, `intake-limit` a watch case |
+| Reviewer cases built from a miss a real run showed | 0 of 4 | 5, and 2 held out |
+| A reviewer round that reads the round before | no | no: that text stayed out, its cases at full score without it |
+| Property tests on shipkit's own scripts | 0 | 5, run in CI |
+| A commit stamped with how it was verified | a prose test plan | a `Verified:` trailer, `none` included |
+| `Fired-if` lines that run a command | 7 of 137 | 21 of 195 |
+| Smoke assertions that only read wording, labelled | not counted | 36 |
+| Evals directory | 204,747 of 204,800 bytes | 204,637 of 204,800, eleven cases more |
+| Three always-on rules | 2,999 of 3,000 bytes | 2,999 |
+| Eval cases | 67 | 78 |
+| Smoke checks | 1 to 96 | 1 to 133 |
+
+### Added
+
+- **The gate's scripts** (`gate-as-software`, Sprint 30, #41): `test-command.sh`, the recorded
+  test command (smoke check 106); `ship-check.sh`, the gate's command steps into `evidence.md`
+  (107); `release-check.sh`, a shipped spec's report against its commit (`CHANGED-AFTER-GATE`,
+  `NO-REPORT`; 108); `scripts/judge.sh`, a release gate judged by the last tag's plugin from a
+  worktree (109).
+- **What the evidence says** (`honest-evidence`, Sprint 29, #40): `spec-check.sh`'s `EVIDENCE`,
+  `CITED-ELSEWHERE` and `SKIPPED-CITE` lines and the `> Tests:` line; `spec-diff.sh`
+  (`REQ-CHANGED`, `WAIVER-ADDED`, `REQ-ADDED`, `REQ-REMOVED`); `brief-verify.sh`'s `SPEC-EDITED`;
+  `smoke.sh --no-model` and `--only`; checks 97 to 105.
+- **Misses become checks** (`misses-to-checks`, Sprint 32, #43): eleven eval cases, seven of
+  them from real misses and two of those held out (`plugins/shipkit/evals/holdout/`); `.shipkit/checks.md` and
+  `checks-match.sh`; `scripts/grader-check.sh`; checks 116 to 121.
+- **Tests worth having** (`tests-worth-having`, Sprint 33, #44): `red-check.sh`; five properties
+  on `spec-check.sh` and `brief.sh` in both CI jobs (`scripts/prop.py`); `scripts/kind-probe.sh`;
+  checks 122 to 127.
+- **Running the change** (`running-the-change`, Sprint 34, #45): `verify-run.sh`; the elixir and
+  static `/verify` skills; `commit-gate.sh`, off by default; the trim audit of every smoke check
+  and eval case (`docs/design/trim-audit-checks.md`); checks 128 to 133.
+- **The Rails `/verify` skill** (`sixth-run/REQ-9`, `REQ-10`): `bin/rails server -b 127.0.0.1 -p
+  "$PORT"`, the path the task names, in the test environment unless the task names another; setup
+  ships five overlay skills for rails.
+- **Numbers a script can read** (`numbers-as-data`, Sprint 31, #42): the eval ledger and
+  `scripts/evals-ledger.sh`, with `--below-full 2` for the flake rule; `evals.sh --for-diff` and
+  `scripts/evals-map.tsv`; `Fired-if` commands that read the ledger; checks 110 to 115.
+
+### Changed
+
+- **The ship skill runs `ship-check.sh` and pastes its blocks** (`gate-as-software/REQ-38`,
+  `REQ-39`; smoke check 29), with the `> Evidence:` line, `Ran the change:` and the count of
+  triggered checks (`honest-evidence/REQ-34` to `REQ-36`). Applied in Sprint 35 with its numbers
+  (`docs/design/eval-results-5.4.md` §7, group 2).
+- **The reviewer reads `spec-diff.sh` and `checks-match.sh`** (misses-to-checks W4, W8):
+  `reviewer-weakened-req`, `-waiver-added` and `-check-triggered` went from 0 of 5 to 5 of 5
+  (§7, group 1). The second-round text (misses-to-checks W5 to W7) did not go in: its cases were at full score
+  without it.
+- **The spec skill writes the recorded command into each `Done when`, a `> Tests:` line, and a
+  kind tag on each `Test:` line** (`gate-as-software/REQ-40`, `honest-evidence/REQ-37`,
+  tests-worth-having W1 to W3): the kinds probe went from 1 of 5 to 5 of 5 on two requirements
+  (§7, group 3).
+- **Setup records the test command where no overlay takes it** (`gate-as-software/REQ-41`), and
+  ships five overlay skills (`sixth-run/REQ-9`; smoke checks 67, 69).
+- **The escape skill drafts a checks item on the second escape of a kind** (misses-to-checks W9):
+  `escape-second-of-a-kind` 0 of 3 to 3 of 3 (§7, group 4).
+- **The migration plan starts with a differential test** (tests-worth-having W5): 1 of 3 to 3 of 3
+  (§7, group 5).
+- **The commit skill stamps each commit** with a `Verified:` line as its last paragraph, after
+  any `Refs` line (`sixth-run/REQ-11`; smoke check 131): five fixture commits, 5 of 5 (§5).
+- **`intake-limit` is a watch case** (`runs: 5`, passes at 3 of 5); `hello` and smoke check 4 are
+  closed as not reproduced in ten runs; smoke check 2 asks once more on a reply naming neither
+  codeword (`docs/design/eval-history.md`, "Sprint 35: the four flaky cases").
+
+### Fixed
+
+- **The session hook keeps a `> Paths:` entry that starts or ends with "t"** on BSD sed
+  (Sprint 30; smoke check 21). Drift had been counted on `ests/billing/`, a path that does not
+  exist.
+- **The briefing starts fewer processes** (`numbers-as-data/REQ-15` to `REQ-17`; smoke check 112):
+  fifty open specs in 0.45 s of CPU here, against 0.75 to 0.85 s before.
+- **The reviewer finds `spec-diff.sh` and `checks-match.sh` in a `--plugin-dir` session**
+  (`8129876`): it read the installed plugin's root, which has neither script.
+- **The static `/verify` skill's start command carries `--timeout 90`** (`f8db68a`; smoke check
+  130): two runs of three had copied the command without it.
+
+### What using it for real showed
+
+**The loop on a clone of the owner's Phoenix project, $2.86.** Of the twelve things Sprint 35 set
+out to read, eight held, three did not and one was not shown (`docs/design/field-notes-5.4.md`
+§2.13). The recorded command reached every `Done when`; the report carried its evidence line, the
+requirement the run reworded on purpose, and the triggered check; `red-check.sh` read
+`RED-AT-BASE` on the first task in 24.8 s. Not held: the report's test block was cut once, of two
+gate runs; the elixir `/verify` read `EXITED 1` three times; the commit gate's log held only
+`unseen` rows. Nothing found was fixed in this release.
+
+**The full smoke suite, once,** at `f8db68a` (2026-11-23, `sh scripts/smoke.sh </dev/null`):
 `smoke: 278 passed (36 text-only), 0 skipped (model), 0 failed`.
 
 ## [5.3.0] — 2026-11-08

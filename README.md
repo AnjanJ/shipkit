@@ -79,11 +79,13 @@ Step 7 is the gate: spec-check as shipped, the project's tests, every task ticke
 `reviewer` agent's verdict (every requirement met, no live decision contradicted), a rollback for
 any migration, a concrete reversal condition on every decision, a clean tree, and no decision
 whose `Fired-if` command says its reason has expired. It never deploys, pushes or edits; it
-reports.
+reports. The steps that are commands are run by a script, `ship-check.sh`, and the report pastes
+its output, with a line near its top saying how many requirements have a cited test.
 
 ```
 /shipkit:ask are any of our past decisions now falsified?    # grandfather runs decision-check.sh
 sh "<plugin root>/scripts/spec-check.sh" .                    # every requirement has a task and a cited test
+sh "<plugin root>/scripts/red-check.sh" . refunds <base-ref>  # do the new tests fail without the feature?
 sh "<plugin root>/scripts/portfolio-digest.sh"                # the weekly page, by hand or from cron
 ```
 
@@ -156,7 +158,8 @@ agent.
 **Stack overlays**, installed by `/shipkit:setup` from what it detects — one base (Rails, React,
 Python, Go, Elixir, Static) plus any add-ons (Hotwire, React in Rails, LiveView, Oban, ML). Each
 adds a few rules that hold that stack's traps, and its skills only if you say yes (each one is
-listed in every session of the project): `mount/3` runs twice, `perform/1` must
+listed in every session of the project; the Rails, Elixir and Static overlays' `/verify` starts the
+app, makes one request and stops it): `mount/3` runs twice, `perform/1` must
 be idempotent, Turbo caches pages so a leaked listener fires twice, never evaluate on training
 data. The guide lists every overlay.
 
