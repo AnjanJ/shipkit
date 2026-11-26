@@ -91,6 +91,36 @@ was written at `1f3ace4`, and the cut of 2b changed one other row; only those ro
 - Candidates: none new. `9c managed-block` still matches the first rule; put to the owner again
   as item 1 of this pass and kept on the owner's yes of 2026-11-21. Nothing cut.
 
+## The pass of 2026-11-26 (Sprint 35, S35-T-REL, before the release run)
+
+Read at `eebdb77` (`.shipkit/specs/sixth-run/`, T-REL). Nine checks changed after the pass of
+2026-11-21 was read at `f86060b`: 2, 29, 67, 69, 74, 85, 91, 130 and 131; and `intake-limit` runs
+five times (its cost already reads so). "Also covered by" was computed again for every row, each
+`<slug>/REQ-N` in a check's block or a case's folder whose slug is a spec, and compared with the
+table: four cells moved, the rest agree.
+
+- `29 ship-gate`: now cites `sixth-run/REQ-12`, as `107 ship-check` does, so each covers the
+  other there. Its first gate on the applied text held four of its five parts; one cause was the
+  reviewer's plugin root in a `--plugin-dir` session, fixed in the product (`8129876`;
+  `docs/design/eval-history.md`, "Sprint 35: the waiting text"), so it last failed on a real
+  defect in 5.4.0. The other cause, the check's own block reader, is not counted.
+- `67 skills-flag` and `130 verify-skills`: both now cite `sixth-run/REQ-9` (the Rails `verify`
+  skill), so each covers the other there.
+- Timed alone at a load average of 2.3: 67 1.6 s, 69 0.6 s, 74 0.0 s, 85 0.0 s, 91 0.3 s, 130
+  1.3 s, 131 0.8 s. The model checks 2 and 29 keep their `$0.22`: the full run of S35-T4 prints
+  no cost, so it is still an estimate.
+- `f8db68a`, the static skill's `--timeout 90`, was found by the `verify` runs of group 7
+  (`docs/design/eval-results-5.4.md` §6), not by a check or case, so no row's "last failed" moves
+  for it.
+- The new ledger rows are this sprint's tuning runs. The reviewer and escape cases read 0 of 5
+  or 0 of 3 on 5.3.0's text, before the text they measure was applied; that is the feature
+  missing, not a defect caught, so each still reads `never`.
+- Candidates: none new. 29 has failed on a real defect; 107, 67 and 130 each cite requirements
+  nothing else cites; no changed check is text-only; no eval cell moved. `9c managed-block`
+  still matches the first rule and goes to the owner again. Nothing cut. The prune-timing
+  record in `.shipkit/specs/sixth-run/design.md` reverses only on a candidate the first pass
+  did not hold: none, so it holds.
+
 ## The table
 
 <!-- audit:begin -->
@@ -128,7 +158,7 @@ was written at `1f3ace4`, and the cut of 2b changed one other row; only those ro
 | smoke | 26 brief-verify | never | 25 brief, 53 shipkit-allowed | 0.7 s | no |  |
 | smoke | 27 reviewer-tools | never | nothing | 0.0 s | no |  |
 | smoke | 28 as-shipped | never | nothing | 0.1 s | no |  |
-| smoke | 29 ship-gate | 5.0.0 | 83 superseded-report | $0.22 | no |  |
+| smoke | 29 ship-gate | 5.4.0 | 83 superseded-report, 107 ship-check | $0.22 | no |  |
 | smoke | 30 briefing | 4.3.0 | nothing | 1.6 s | no |  |
 | smoke | 31 handoff-file | never | nothing | $0.22 | no |  |
 | smoke | 32 handoff-loop | never | nothing | $0.22 | no |  |
@@ -166,9 +196,9 @@ was written at `1f3ace4`, and the cut of 2b changed one other row; only those ro
 | smoke | 64 opt-out | never | nothing | $0.22 | no |  |
 | smoke | 65 skills-merged | never | nothing | 0.6 s | no |  |
 | smoke | 66 agents-four | never | nothing | 0.3 s | no |  |
-| smoke | 67 skills-flag | never | nothing | 1.8 s | no |  |
+| smoke | 67 skills-flag | never | 130 verify-skills | 1.6 s | no |  |
 | smoke | 68 appends-trimmed | never | nothing | 0.1 s | no |  |
-| smoke | 69 skills-cut | never | nothing | 0.7 s | no |  |
+| smoke | 69 skills-cut | never | nothing | 0.6 s | no |  |
 | smoke | 70 report-shapes | never | nothing | 0.0 s | no |  |
 | smoke | 71 brief-cites | never | nothing | 0.1 s | no |  |
 | smoke | 72 stack-skill-allowed | never | nothing | 0.4 s | no |  |
@@ -190,7 +220,7 @@ was written at `1f3ace4`, and the cut of 2b changed one other row; only those ro
 | smoke | 88 setup-files | never | nothing | 0.9 s | no |  |
 | smoke | 89 reviewer-marks | never | nothing | 0.0 s | no |  |
 | smoke | 90 pinned-toolchain | never | nothing | 0.3 s | no |  |
-| smoke | 91 git-grep | never | nothing | 0.1 s | no |  |
+| smoke | 91 git-grep | never | nothing | 0.3 s | no |  |
 | smoke | 92 wait-probe | never | nothing | 0.2 s | no |  |
 | smoke | 93 stale-nesting | never | nothing | 0.7 s | no |  |
 | smoke | 94 goldfish-agent | never | nothing | 0.1 s | no |  |
@@ -206,7 +236,7 @@ was written at `1f3ace4`, and the cut of 2b changed one other row; only those ro
 | smoke | 104 text-label | never | nothing | 0.0 s | no |  |
 | smoke | 105 timing-switch | never | nothing | 0.0 s | no |  |
 | smoke | 106 test-command | never | nothing | 1.4 s | no |  |
-| smoke | 107 ship-check | never | nothing | 5.3 s | no |  |
+| smoke | 107 ship-check | never | 29 ship-gate | 5.3 s | no |  |
 | smoke | 108 release-check | never | nothing | 0.9 s | no |  |
 | smoke | 109 judge | never | nothing | 0.9 s | no |  |
 | smoke | 110 eval-ledger | never | nothing | 1.8 s | no |  |
@@ -229,7 +259,7 @@ was written at `1f3ace4`, and the cut of 2b changed one other row; only those ro
 | smoke | 127 brief-escapes | never | nothing | 0.1 s | no |  |
 | smoke | 128 verify-run | never | nothing | 5.6 s | no |  |
 | smoke | 129 verify-run-ten | never | nothing | 4.4 s | no |  |
-| smoke | 130 verify-skills | never | nothing | 0.8 s | no |  |
+| smoke | 130 verify-skills | never | 67 skills-flag | 1.3 s | no |  |
 | smoke | 131 commit-gate | never | nothing | 0.8 s | no |  |
 | smoke | 132 commit-gate-hook | never | nothing | 0.1 s | no |  |
 | smoke | 133 trim-audit | never | nothing | 0.1 s | no |  |
