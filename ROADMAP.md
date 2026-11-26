@@ -56,8 +56,8 @@ project in a clone, and the release (35). Numbers: `docs/design/eval-results-5.4
 | 35 | 5.4.0 | The waiting text applied in eight groups, each with its cases before and after, and text that did not move its number taken out (`eval-results-5.4.md` §7); the Rails `verify` skill, and the static one's start given `--timeout 90`; the commit skill's `Verified:` stamp, its last paragraph; `intake-limit` a watch case, `hello` and check 4 closed as not reproduced in ten runs (`eval-history.md`); the full suite once, 278 passed (`eval-results-5.4.md` §8); the loop on a clone of the owner's Phoenix project, $2.86, where eight of S35-T5's twelve lines held, three did not and one was not shown (`field-notes-5.4.md` §2.13); setup's record where no overlay takes the command, on a fixture (§3); this roadmap; the release |
 
 **Still open after Sprint 35** (first the sixth real run's findings, `docs/design/field-notes-5.4.md`
-§2 and §3, by section: the owner's Phoenix project, in a clone this time; then what the sprint
-found on the way, what the plan's §6 left and what the sprint's intake put out of scope; nothing
+§2 and §3, by section: the owner's Phoenix project, in a clone this time; then what Sprints 35 and
+29 found on the way, what the plan's §6 left and what the sprint's intake put out of scope; nothing
 the run found was fixed in Sprint 35, by `sixth-run/REQ-25`):
 
 - **The elixir `verify` skill starts the bare `mix`** — step 2's `mix phx.server`
@@ -110,7 +110,8 @@ the run found was fixed in Sprint 35, by `sixth-run/REQ-25`):
   (§3). **Seen again:** the owner's `cat` and `grep` in the session's shell (§2.2); the version
   line 5.3.0 on a checkout a sprint on (§2.1, §3).
 
-Found on the way (`.shipkit/specs/sixth-run/tasks.md`, "Found on the way", unless named):
+Found on the way in Sprint 35 (`.shipkit/specs/sixth-run/tasks.md`, "Found on the way", unless
+named):
 
 - **The commit hooks match the text `git commit`** — `commit-gate.sh:38,48` and
   `guard-commit.sh:25` (`plugins/shipkit/scripts/`), so a commit written `git -c <key>=<value>
@@ -135,6 +136,27 @@ Found on the way (`.shipkit/specs/sixth-run/tasks.md`, "Found on the way", unles
 - **Fixed in Sprint 35:** the static `verify` skill's step 3 left out step 2's `--timeout 90`, and
   two runs of three copied step 3 without it (`eval-results-5.4.md` §6); step 3's command now
   carries it, and check 130 reads it (`f8db68a`).
+
+Found on the way in Sprint 29 (`.shipkit/specs/honest-evidence/tasks.md`, "Found on the way"),
+still open on 2026-11-26. Two of its five were paid since: the `> Paths:` trim (check 21, Sprint
+30) and the briefing's time (check 30 read 0.48 s of CPU on fifty specs, Sprint 31).
+
+- **The goldfish's reply goes to one fixed file name** —
+  `plugins/shipkit/skills/spec/SKILL.md:78` writes every reply to
+  `${TMPDIR:-/tmp}/shipkit-spec-goldfish.out`, so two spec sessions share it: at honest-evidence's
+  design gate it held another project's reply. The office_bestie run left one behind, removed on
+  the owner's yes (`field-notes-5.4.md` §2.17).
+- **Smoke check 38 needs Python 3.10 or later** — `ledger-gen` (`scripts/smoke.sh:1797`) reads
+  `sys.stdlib_module_names`. This machine's `/usr/bin/python3` is 3.9.6, and the check passes only
+  because a newer `python3` comes first on the `PATH`. CI pins 3.12
+  (`.github/workflows/lint.yml:27`, `:88`).
+- **Two citations in comments are named by nothing** — `spec-contract/REQ-23` at
+  `.github/workflows/lint.yml:39` and `gate-blind-spots/REQ-10` at
+  `plugins/shipkit/scripts/brief-verify.sh:28`. The plan's §0 row wants each named by `spec-check`
+  (`docs/plans/verifier-sprint-plan.md` §0, where the first reads `:31`). `CITED-ELSEWHERE` speaks
+  only for a spec with a `> Tests:` line (`honest-evidence/REQ-16`, `REQ-17`), and neither of the
+  two shipped specs has one. Sprint 30's spec was to settle whether they gain one, and it does not
+  say.
 
 What the plan's §6 left (`docs/plans/verifier-sprint-plan.md` §6):
 
