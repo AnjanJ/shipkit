@@ -63,7 +63,7 @@ open after Sprint 35" in `ROADMAP.md`, with the rest.
 | Shipped specs whose `READY` report is checked against a commit | 0 of 31 | all, by `release-check.sh`, reporting only |
 | What judges shipkit's own release gates | the checkout under review | the last tag, through `scripts/judge.sh` |
 | Eval results a script can read | none | a ledger, `docs/design/eval-ledger.tsv` |
-| Cases below full score in two release runs running, with no outcome | 2 (`hello`, `intake-limit`) | 0: `hello` closed, `intake-limit` a watch case |
+| Cases below full score in two release runs running | 2 (`hello`, `intake-limit`), no outcome | 1, `trap2-testing`: its root cause read, the fix carried to the plan after; `hello` closed, `intake-limit` a watch case |
 | Reviewer cases built from a miss a real run showed | 0 of 4 | 5, and 2 held out |
 | A reviewer round that reads the round before | no | no: that text stayed out, its cases at full score without it |
 | Property tests on shipkit's own scripts | 0 | 5, run in CI |
@@ -149,6 +149,13 @@ requirement the run reworded on purpose, and the triggered check; `red-check.sh`
 `RED-AT-BASE` on the first task in 24.8 s. Not held: the report's test block was cut once, of two
 gate runs; the elixir `/verify` read `EXITED 1` three times; the commit gate's log held only
 `unseen` rows. Nothing found was fixed in this release.
+
+**The release run,** `bash scripts/evals.sh -j 4` at `3bd6a25`: 78 cases, 268 runs, $26.48. The
+two held-out reviewer cases 3 of 3 each, their numbers written before anything else was read; 73
+cases at full score, two below it and passing, three under their threshold (`grandfather-xl-drift`,
+`intake-answered`, `trap2-testing`), none of whose text changed in this release. The account's
+usage limit stopped 37 cases partway; they ran again after it reset (`docs/design/eval-history.md`,
+"Release run 5.4.0").
 
 **The full smoke suite, once,** at `f8db68a` (2026-11-23, `sh scripts/smoke.sh </dev/null`):
 `smoke: 278 passed (36 text-only), 0 skipped (model), 0 failed`.
