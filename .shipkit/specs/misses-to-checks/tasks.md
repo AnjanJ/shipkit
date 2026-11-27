@@ -136,7 +136,7 @@ Sprint 35.
   - Test: none: REQ-48 is read from Sprint 35's record
   - After: T13
   - Done when: `eval-history.md` holds, for each waiting entry W1 to W10, its case's score before, whether the text went in, and the score after
-- [ ] **T15** Sprint 35: the held-out pair runs at the release run, and no text answers it → REQ-49
+- [x] **T15** Sprint 35: the held-out pair runs at the release run, and no text answers it → REQ-49
   - Files: docs/design/eval-history.md, docs/design/eval-ledger.tsv
   - Test: none: REQ-49 is read from Sprint 35's record
   - After: T14
