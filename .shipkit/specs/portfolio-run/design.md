@@ -106,6 +106,11 @@ Rails project's fixes are still unmeasured.
 
 ## Decision: The release run grows to 58 cases, every case every release   (→ REQ-7)
 
+> **Superseded on 2026-11-27** by `.shipkit/decisions/0009-the-release-run-stays-whole.md`, on the
+> owner's yes. Its own clause had fired: the 5.4.0 release run cost $26.12 by the ledger, past its
+> $25. The new record keeps the whole run every release and moves the line to $35 or 100 cases.
+> Kept as written, below, so the reasoning stays readable.
+
 **Context.** The release run is the suite's standing measurement (55 cases, $15.48 at 4.8.0).
 Three `eve` cases join it. `evals.sh --group` could run only the groups a release changed.
 
@@ -126,4 +131,4 @@ whose answers the first measurement will already have given; a suite that only g
 **Falsifiability.** We would move to (2) if a release run passes $25 or if two consecutive
 release runs change no count from the run before — then the full run is a receipt, not a
 measurement.
-**Fired-if.** `o=$(sh scripts/evals-ledger.sh --runs --last 1) || exit 2; printf '%s\n' "$o" | awk '$5 != "-" && $5 + 0 > 25 { f = 1 } END { exit !f }'` <!-- covers: the last release run above $25; two runs with every count unchanged is read by a person -->
+**Fired-if.** manual <!-- superseded by 0009 -->

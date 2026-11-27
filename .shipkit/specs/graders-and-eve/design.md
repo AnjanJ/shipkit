@@ -234,6 +234,11 @@ case below 2 of 3 in a release run).
 
 ## Decision: The release run accepts a fifty-ninth case   (→ REQ-6)
 
+> **Superseded on 2026-11-27** by `.shipkit/decisions/0009-the-release-run-stays-whole.md`, on the
+> owner's yes. Its own clause had fired: the 5.4.0 release run cost $26.12 by the ledger, past its
+> $25. The new record keeps the whole run every release and moves the line to $35 or 100 cases.
+> Kept as written, below, so the reasoning stays readable.
+
 **Context.** The release run is 58 cases, $16.38 at 4.10.0 and $16.52 at 4.9.0, every case
 every release. The probe case (E11) makes 59; the eve cases cost about $0.40 each per three
 runs.
@@ -252,4 +257,4 @@ re-measures what did not change.
 **Decision.** We chose (1), E19's default.
 **Falsifiability.** We would move to (2) if a release run passes $25 or the case count passes
 80 — then the suite has outgrown "every case, every release".
-**Fired-if.** `o=$(sh scripts/evals-ledger.sh --runs --last 1) || exit 2; printf '%s\n' "$o" | awk '($5 != "-" && $5 + 0 > 25) || $3 + 0 > 80 { f = 1 } END { exit !f }'` <!-- covers: the last release run above $25 or above 80 cases -->
+**Fired-if.** manual <!-- superseded by 0009 -->
