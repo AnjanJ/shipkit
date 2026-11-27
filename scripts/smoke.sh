@@ -4362,7 +4362,9 @@ else failc "eval-ledger" "$el_fail"; fi
 # to read from the first day. 5.2.0's 65 rows come from its kept result file (source
 # result-file); 5.1.0's from eval-history.md's "Release run 5.1.0" and the tree at 073938c
 # (source history), and must add up to the page's 65 cases and 227 runs, with exactly its three
-# cases at 2 of 3. Read from the repository's ledger. No claude needed.
+# cases at 2 of 3. Read from the repository's ledger. The flake rule's answer on the two is read
+# from a copy holding only their rows, so a later release run does not move it (the 5.4.0 run
+# made the live ledger's answer trap2-testing). No claude needed.
 # Cites: numbers-as-data/REQ-11 numbers-as-data/REQ-12
 LB="$ROOT/docs/design/eval-ledger.tsv"; lb_fail=""
 [ -f "$LB" ] || lb_fail="$lb_fail [no docs/design/eval-ledger.tsv]"
@@ -4374,8 +4376,9 @@ lb_below=$(printf '%s\n' "$lb_51" | awk -F '\t' '$8 != $9 { print $6 " " $8 "/" 
 [ "$lb_n" = 65 ] && [ "$lb_runs" = 227 ] && [ "$lb_below" = "grandfather-xl-drift 2/3|hello 2/3|intake-limit 2/3|" ] \
   && [ "$(awk -F '\t' '$12 == "history"' "$LB" 2>/dev/null | grep -c .)" = 65 ] \
   || lb_fail="$lb_fail [5.1.0 history rows: $lb_n with the fixed fields, $lb_runs runs, below full: $lb_below]"
-lb_q=$(sh "$ROOT/scripts/evals-ledger.sh" --below-full 2 2>&1 | tr '\n' '|')
-[ "$lb_q" = "hello|" ] || lb_fail="$lb_fail [--below-full 2 on the ledger: $lb_q]"
+awk -F '\t' 'NR == 1 || $12 == "history" || $12 == "result-file"' "$LB" > "$WORK/lback.tsv" 2>/dev/null
+lb_q=$(EVALS_LEDGER="$WORK/lback.tsv" sh "$ROOT/scripts/evals-ledger.sh" --below-full 2 2>&1 | tr '\n' '|')
+[ "$lb_q" = "hello|" ] || lb_fail="$lb_fail [--below-full 2 on the two backfilled runs: $lb_q]"
 if [ -z "$lb_fail" ]; then pass "ledger-backfill (5.2.0: 65 rows from its result file; 5.1.0: 65 cases and 227 runs from its page and 073938c, three at 2 of 3; below full in both: hello)"
 else failc "ledger-backfill" "$lb_fail"; fi
 
