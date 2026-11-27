@@ -3633,6 +3633,15 @@ sa_sum=$(summary_lines 5 1 16 0)
 smoke: all checks run passed; 16 skipped (model)" ] || sa_fail="$sa_fail [the two last lines with skips: $sa_sum]"
 [ "$(summary_lines 5 0 0 0 | sed -n 2p)" = "smoke: all checks passed" ] || sa_fail="$sa_fail [last line of a full clean run]"
 [ "$(summary_lines 5 0 3 2 | sed -n 2p)" = "smoke: FAILURES above" ] || sa_fail="$sa_fail [last line with a failure]"
+# REQ-4: the guard that looks for claude, taken from the script as written (its line and the two
+# around it), run on a PATH without claude: under --no-model the run goes on; without it, the
+# guard stops the run with its message. The --list runs above exit before the guard.
+sa_guard=$(awk 'index($0, "command -v claude >/dev/null 2>&1 ||") == 3 { print prev; print; getline; print; exit } { prev = $0 }' "$SELF")
+sa_g1=$( (PATH=/usr/bin:/bin; NO_MODEL=1; eval "$sa_guard"; echo reached) 2>&1 )
+sa_g0=$( (PATH=/usr/bin:/bin; NO_MODEL=0; eval "$sa_guard"; echo reached) 2>&1 )
+[ "$(printf '%s\n' "$sa_guard" | grep -c .)" = 3 ] && [ "$sa_g1" = reached ] \
+  && printf '%s\n' "$sa_g0" | grep -q 'not on PATH' && ! printf '%s\n' "$sa_g0" | grep -q '^reached$' \
+  || sa_fail="$sa_fail [the claude guard on a PATH without claude: with --no-model '$(printf '%s' "$sa_g1" | tr '\n' '|' | cut -c1-80)', without it '$(printf '%s' "$sa_g0" | tr '\n' '|' | cut -c1-80)']"
 # REQ-2: a --no-model run prints, from model_check itself, the line for each check that starts a model
 for sa_m in $MODEL_CHECKS; do
   sa_name=$(registry | awk -v l="$sa_m" '$1 == l { print $2 }')
@@ -3640,7 +3649,7 @@ for sa_m in $MODEL_CHECKS; do
   [ -n "$sa_name" ] && [ "$sa_line" = "SKIP  [model] $sa_m $sa_name" ] \
     || sa_fail="$sa_fail [model_check $sa_m under --no-model prints '$sa_line']"
 done
-if [ -z "$sa_fail" ]; then pass "smoke-args (--list, --no-model, --only with its needs, three usage errors at exit 64, the two last lines, the skip line of each model check)"
+if [ -z "$sa_fail" ]; then pass "smoke-args (--list, --no-model, --only with its needs, three usage errors at exit 64, the two last lines, the skip line of each model check, the claude guard on a PATH without it)"
 else failc "smoke-args" "$sa_fail"; fi
 sa_scan=$(awk -v models="$MODEL_CHECKS" '
   BEGIN { n = split(models, m, " "); for (i = 1; i <= n; i++) ism[m[i]] = 1 }
