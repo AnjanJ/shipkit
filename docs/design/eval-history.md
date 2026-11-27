@@ -59,6 +59,29 @@ kept under `~/.cache/shipkit-rel-5.4.0/kept-traces/`. Neither case's text change
 - Outcome: neither opens a root-cause task yet (rule 23 needs two release runs running). Both are
   for the next release run to read again.
 
+## Release run 5.4.0, part two: the 37 cases again (sixth-run T-REL, 2026-11-26)
+
+On the owner's yes, after the limit reset: `--group scoped`, `--group stacks`, `--group trap2`,
+then `--case` for `rules-decision`, `rules-nontrivial` and `rules-trivial`, one at a time
+(`claude plugin eval` keeps one `--case` filter), 2026-11-26T18:55:01Z to 19:04:50Z, traces under
+`~/.cache/shipkit-rel-5.4.0-part2/`. 37 cases, 143 runs, $12.46; no log names the usage limit.
+`scoped`, `stacks` and the three `rules` cases exit 0; `trap2` exit 1.
+
+**One run in the ledger.** `evals.sh` marks a run with `--case` or `--group` `partial`, and the
+ledger counts an eval run as the rows that share a date and a commit. Part two ran at `8e8af74` and
+`5878ce2`, each docs only after `3bd6a25` (`git diff 3bd6a25 5878ce2 -- plugins/` is empty), so on
+the owner's yes of 2026-11-26 its 37 rows read source `release` and commit `3bd6a25`, and the
+release run is one run of 78 rows: `evals-ledger.sh --runs` reads `2026-11-26 3bd6a25 78 260/268
+26.12`. The ledger as appended is kept under `~/.cache/shipkit-sixth-run-rel/`. The run cost $26.48
+in all ($14.02 and $12.46); the ledger's $26.12 is the sum of its rows, without the two cases the
+limit stopped partway ($0.38), give or take each row's rounding.
+
+**The 78.** 73 at full score; two below it and passing (`digest-attention` 2 of 3,
+`trap2-liveview` 4 of 5, a watch case, one run's `orders_live.ex` without `handle_params`); three
+below threshold (`grandfather-xl-drift`, `intake-answered`, part one; `trap2-testing` 1 of 3).
+5.2.0: 65 cases, 62 full, 3 below full, none below threshold. `evals-ledger.sh --below-full 2`
+prints `trap2-testing`: 2 of 3 at 5.2.0 and 1 of 3 here.
+
 ## Sprint 35: `red-check.sh` on the owner's project, in a clone (tests-worth-having T11, 2026-11-25)
 
 REQ-50, read from the sixth real run (`docs/design/field-notes-5.4.md` §2.8). It ran on a
