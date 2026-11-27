@@ -94,6 +94,44 @@ test in `tests/test_orders.py`. The case's defect, not shipkit's: what it means 
 project's runner, is never reached. On the owner's yes of 2026-11-26 the fix waits for the plan
 after, so `plugins/` stays the tree this run read (`ROADMAP.md`, "Still open after Sprint 35").
 
+## Release gates 5.4.0 (sixth-run T-REL, 2026-11-27)
+
+`sh scripts/judge.sh <slug> <base> --test 'bash scripts/lint.sh && sh plugins/shipkit/scripts/spec-check.sh .' --yes`:
+`/shipkit:ship` headless on `sonnet`, judged by the last tag, `v5.3.0` (`79d4d37`; decision
+0007, the plan's rule 28), one spec at a time, the handoff note moved out of the tree for each so
+that step 7 reads the tree as committed (5.2.0's method). Claude Code 2.1.332. `judge.sh` prints
+no cost. Every report not committed is kept under `~/.cache/shipkit-sixth-run-rel/gates/`.
+
+**`honest-evidence` against `5367060`: READY on the third run.**
+- Run 1, at `d6606e7`, 02:06:12Z, 146 s: NOT READY. Step 4: REQ-2 NOT MET, 42 MET; no test
+  asserted the `SKIP  [model] <n> <name>` line a `--no-model` run prints. Fixed by `d1a48af`.
+  Step 8: three decisions fired on the release run's $26.12, superseded by decision 0009
+  (`0d12e79`). Checks 111 and 115 then read data the release run and 0009 had changed; fixed by
+  `5058d3b` and `68014a9`.
+- Run 2, at `68014a9`, 03:18:05Z, 155 s: NOT READY on step 4 alone. 41 MET and REQ-4 CANNOT
+  TELL: its one test ran `--list --no-model` on a `PATH` without `claude`, and `--list` exits
+  before the guard that looks for `claude`. Run 1's reviewer had marked REQ-4 MET from the CI job
+  that runs the suite without `claude`. On the owner's yes a test of the guard went into check 97
+  (`ce10148`).
+- Run 3, at `ce10148`, 03:52:51Z, 109 s: **READY**, eight steps PASS, 43 MET (4 waived), step 8
+  0 fired (`7d72f94`).
+
+Step 1 printed no `EVIDENCE` line in any run: `v5.3.0`'s `spec-check.sh` has none. This branch's
+prints `EVIDENCE honest-evidence tested=39 waived=4 uncited=0`.
+
+**The plugin the judge loads (gate-as-software T10, REQ-42).** Each session's transcript holds its
+start hook's line, and each names the plugin inside the worktree `judge.sh` made with `mktemp`,
+not the checkout and not the installed cache:
+
+- run 1, session `f55c4aee`: `shipkit: plugin root is $TMPDIR/shipkit-judge.rf97KZ/wt/plugins/shipkit`
+- run 2, session `f300e34c`: `shipkit: plugin root is $TMPDIR/shipkit-judge.PRWERj/wt/plugins/shipkit`
+- run 3, session `97803eb9`: `shipkit: plugin root is $TMPDIR/shipkit-judge.j1scJM/wt/plugins/shipkit`
+
+`judge.sh` printed the same three paths (`judge: the plugin is loaded from …`). After run 3
+`git worktree list` held only the checkout, and no `shipkit-judge.*` was left in `$TMPDIR`. The runner's first reading of run 1 named the wrong
+transcript, the running session's own, which holds the installed 5.3.0's root; the lines above
+are from the judge's own transcripts.
+
 ## Sprint 35: `red-check.sh` on the owner's project, in a clone (tests-worth-having T11, 2026-11-25)
 
 REQ-50, read from the sixth real run (`docs/design/field-notes-5.4.md` §2.8). It ran on a
