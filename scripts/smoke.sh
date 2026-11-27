@@ -3633,7 +3633,14 @@ sa_sum=$(summary_lines 5 1 16 0)
 smoke: all checks run passed; 16 skipped (model)" ] || sa_fail="$sa_fail [the two last lines with skips: $sa_sum]"
 [ "$(summary_lines 5 0 0 0 | sed -n 2p)" = "smoke: all checks passed" ] || sa_fail="$sa_fail [last line of a full clean run]"
 [ "$(summary_lines 5 0 3 2 | sed -n 2p)" = "smoke: FAILURES above" ] || sa_fail="$sa_fail [last line with a failure]"
-if [ -z "$sa_fail" ]; then pass "smoke-args (--list, --no-model, --only with its needs, three usage errors at exit 64, the two last lines)"
+# REQ-2: a --no-model run prints, from model_check itself, the line for each check that starts a model
+for sa_m in $MODEL_CHECKS; do
+  sa_name=$(registry | awk -v l="$sa_m" '$1 == l { print $2 }')
+  sa_line=$(NO_MODEL=1; COUNTS=/dev/null; model_check "$sa_m"; :)
+  [ -n "$sa_name" ] && [ "$sa_line" = "SKIP  [model] $sa_m $sa_name" ] \
+    || sa_fail="$sa_fail [model_check $sa_m under --no-model prints '$sa_line']"
+done
+if [ -z "$sa_fail" ]; then pass "smoke-args (--list, --no-model, --only with its needs, three usage errors at exit 64, the two last lines, the skip line of each model check)"
 else failc "smoke-args" "$sa_fail"; fi
 sa_scan=$(awk -v models="$MODEL_CHECKS" '
   BEGIN { n = split(models, m, " "); for (i = 1; i <= n; i++) ism[m[i]] = 1 }
