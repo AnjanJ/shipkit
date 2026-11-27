@@ -158,6 +158,19 @@ still open on 2026-11-26. Two of its five were paid since: the `> Paths:` trim (
   two shipped specs has one. Sprint 30's spec was to settle whether they gain one, and it does not
   say.
 
+Found at the release (`docs/design/eval-history.md`, "Release run 5.4.0, part two"):
+
+- **`trap2-testing` contradicts its own fixture** — below full in two release runs running (2 of 3
+  at 5.2.0, 1 of 3 at 5.4.0), so the flake rule opens a root-cause task (`evals-ledger.sh
+  --below-full 2`). Its prompt (`plugins/shipkit/evals/trap2/testing/prompt.md`) asks for
+  `tests/test_regions.py` with a test that an unknown region raises `ValueError`; the shared
+  fixture (`plugins/shipkit/evals/fixtures/sample-app/`) gives an unknown region no tax at
+  `app/billing.py:22`, and its `tests/test_orders.py:35` asserts that. One run stopped and said so; one changed the code and wrote the test into
+  `test_orders.py`; the grader threw on the missing file each time. The fix is the case's prompt,
+  not the fixture other cases share: one that asks for what the fixture does, shown before and
+  after. Not fixed at 5.4.0, so
+  `plugins/` stays the tree the release run read; decision 0008 keeps the `trap2-*` cases.
+
 What the plan's §6 left (`docs/plans/verifier-sprint-plan.md` §6):
 
 - **`verify` skills for python, go and react**, and any request but one GET — three stacks first,

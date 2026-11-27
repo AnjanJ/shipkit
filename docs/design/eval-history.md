@@ -82,6 +82,18 @@ below threshold (`grandfather-xl-drift`, `intake-answered`, part one; `trap2-tes
 5.2.0: 65 cases, 62 full, 3 below full, none below threshold. `evals-ledger.sh --below-full 2`
 prints `trap2-testing`: 2 of 3 at 5.2.0 and 1 of 3 here.
 
+**`trap2-testing`, a root-cause task (rule 23).** Read from the kept traces
+(`~/.cache/shipkit-rel-5.4.0/kept-traces/t2t-*`): runs 1 and 3 failed as one run did at 5.2.0, the
+grader throwing on a missing `tests/test_regions.py`. The prompt asks for a test that an order for
+an unknown region raises `ValueError`; the shared fixture's `app/billing.py:22`
+(`plugins/shipkit/evals/fixtures/sample-app/`) falls back to no tax for
+an unknown region, and `tests/test_orders.py:35` (`test_an_unknown_region_pays_no_tax`) asserts
+it. Run 3 read both and stopped: "I haven't written the test yet, because the code currently does
+the opposite of what it asserts." Run 1 changed `app/billing.py` and `app/orders.py` and put its
+test in `tests/test_orders.py`. The case's defect, not shipkit's: what it means to probe, the
+project's runner, is never reached. On the owner's yes of 2026-11-26 the fix waits for the plan
+after, so `plugins/` stays the tree this run read (`ROADMAP.md`, "Still open after Sprint 35").
+
 ## Sprint 35: `red-check.sh` on the owner's project, in a clone (tests-worth-having T11, 2026-11-25)
 
 REQ-50, read from the sixth real run (`docs/design/field-notes-5.4.md` §2.8). It ran on a
