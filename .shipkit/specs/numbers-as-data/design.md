@@ -250,16 +250,22 @@ person to read, and the record says so in a comment after its command.
 | Record | The clause the command covers |
 |---|---|
 | `.shipkit/decisions/0002-spec-first-eval.md` | `rules-nontrivial` below 2 of 3 in two release runs running, or `rules-trivial` below full in any |
+| `.shipkit/decisions/0009-the-release-run-stays-whole.md` (added 2026-11-27) | the last release run above $35, or above 100 cases |
 | `always-on`, "The Care lines move only by their number" | `rules-care` below 2 of 3 in a release run |
 | `decisions-bind`, "A contradicted decision fails through the reviewer's verdict" | `reviewer-decision-unbuilt` or `reviewer-all-met` below full |
-| `graders-and-eve`, "The release run accepts a fifty-ninth case" | a release run above $25, or above 80 cases |
+| `graders-and-eve`, "The release run accepts a fifty-ninth case" | a release run above $25, or above 80 cases. *Superseded 2026-11-27 by 0009; its Fired-if reads manual.* |
 | `measured-cuts`, "The intake's assumption names its file; the four-question ceiling counts parts" | `intake-limit` below 2 of 3 in the last release run |
 | `overlays-and-eve`, "`eve.md` ships at the measured size, not the audit's estimate" | the five `eve` cases above $0.15 a run on average in a release run |
-| `portfolio-run`, "The release run grows to 58 cases, every case every release" | a release run above $25 (its second clause, two runs with every count unchanged, stays for a person) |
+| `portfolio-run`, "The release run grows to 58 cases, every case every release" | a release run above $25 (its second clause, two runs with every count unchanged, stays for a person). *Superseded 2026-11-27 by 0009; its Fired-if reads manual.* |
 | `rule-evals`, "One case per rule file, eighteen of them" | the `scoped-` and `stacks-` cases above $10 in a release run |
-| `rule-evals`, "`--group` exists; the release run still runs everything" | a release run above $25 |
+| `rule-evals`, "`--group` exists; the release run still runs everything" | a release run above $25. *Superseded 2026-11-27 by 0009; its Fired-if reads manual.* |
 | `rule-evals`, "The stopping rule for `rules/nontrivial`" | `rules-nontrivial` passing fewer than one run in ten over three release runs |
 | `second-traps`, "The Gemfile line is reworded on the 4.2.0 measurement" | `stacks-gemfile` or `trap2-gemfile` below 2 of 3 |
+
+*Note 2026-11-27 (Sprint 35, T-REL):* the 5.4.0 release run cost $26.12 by the ledger, so the
+three $25 clauses fired. Decision 0009, on the owner's yes, supersedes their records and carries
+one command for the three, so the table holds nine commands that read the ledger, not eleven.
+Check 115 reads those nine.
 
 A cost clause reads only runs whose `cost` is known, so 5.1.0's `-` never counts toward one. A
 clause that names more release runs than the ledger holds exits 1 (`HOLDS`): the condition has

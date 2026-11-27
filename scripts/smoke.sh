@@ -4603,14 +4603,15 @@ er_room 190801 && er_room 204800 && ! er_room 204801 || er_fail="$er_fail [the l
 if [ -z "$er_fail" ]; then pass "eval-room (the case table, the with-rule.sh section and What graders can check are in docs/design/eval-cases.md word for word under dated lines; the README keeps ## Cases with one line and its two answers on graders; the evals folder is $er_bytes of 204800 bytes)"
 else failc "eval-room" "$er_fail"; fi
 
-# 115. ledger-fired-if: a reversal condition about an eval count is a command. Eleven records
-# (numbers-as-data/design.md, the table) carry a Fired-if command that reads the ledger. On
-# this repository each reads HOLDS. On a scratch copy whose ledger is seeded past every clause
-# each reads FIRED, and on one whose ledger cannot be read each reads ERROR, never HOLDS. No
-# claude needed. Cites: numbers-as-data/REQ-29 numbers-as-data/REQ-30
+# 115. ledger-fired-if: a reversal condition about an eval count is a command. Nine records
+# (numbers-as-data/design.md, the table) carry a Fired-if command that reads the ledger. Three of
+# the first eleven were superseded by decision 0009 on 2026-11-27 and read manual; 0009 took their
+# place. On this repository each reads HOLDS. On a scratch copy whose ledger is seeded past
+# every clause each reads FIRED, and on one whose ledger cannot be read each reads ERROR, never
+# HOLDS. No claude needed. Cites: numbers-as-data/REQ-29 numbers-as-data/REQ-30
 LF="$WORK/lfired"; mkdir -p "$LF"; lf_fail=""
-lf_recs=".shipkit/decisions/0002-spec-first-eval.md|.shipkit/specs/always-on/design.md (The Care lines move only by their number)|.shipkit/specs/decisions-bind/design.md (A contradicted decision fails through the reviewer's verdict)|.shipkit/specs/graders-and-eve/design.md (The release run accepts a fifty-ninth case)|.shipkit/specs/measured-cuts/design.md (The intake's assumption names its file; the four-question ceiling counts parts)|.shipkit/specs/overlays-and-eve/design.md (\`eve.md\` ships at the measured size, not the audit's estimate)|.shipkit/specs/portfolio-run/design.md (The release run grows to 58 cases, every case every release)|.shipkit/specs/rule-evals/design.md (One case per rule file, eighteen of them)|.shipkit/specs/rule-evals/design.md (\`--group\` exists; the release run still runs everything)|.shipkit/specs/rule-evals/design.md (The stopping rule for \`rules/nontrivial\`)|.shipkit/specs/second-traps/design.md (The Gemfile line is reworded on the 4.2.0 measurement)"
-lf_read() {  # lf_read <project> <word> → each of the eleven read as <word>, or a note of the first that did not
+lf_recs=".shipkit/decisions/0002-spec-first-eval.md|.shipkit/decisions/0009-the-release-run-stays-whole.md|.shipkit/specs/always-on/design.md (The Care lines move only by their number)|.shipkit/specs/decisions-bind/design.md (A contradicted decision fails through the reviewer's verdict)|.shipkit/specs/measured-cuts/design.md (The intake's assumption names its file; the four-question ceiling counts parts)|.shipkit/specs/overlays-and-eve/design.md (\`eve.md\` ships at the measured size, not the audit's estimate)|.shipkit/specs/rule-evals/design.md (One case per rule file, eighteen of them)|.shipkit/specs/rule-evals/design.md (The stopping rule for \`rules/nontrivial\`)|.shipkit/specs/second-traps/design.md (The Gemfile line is reworded on the 4.2.0 measurement)"
+lf_read() {  # lf_read <project> <word> → each of the nine read as <word>, or a note of the first that did not
   sh "$COPY/scripts/decision-check.sh" "$1" --run > "$LF/dc.out" 2>&1
   printf '%s\n' "$lf_recs" | tr '|' '\n' | while IFS= read -r r; do
     grep -q -F "$2 $r:" "$LF/dc.out" 2>/dev/null || grep -q -F "$2  $r:" "$LF/dc.out" 2>/dev/null || grep -q -F "$2 $r (" "$LF/dc.out" 2>/dev/null || { echo "$r"; break; }
@@ -4638,7 +4639,7 @@ chmod 000 "$LFC/docs/design/eval-ledger.tsv"
 lf_miss=$(lf_read "$LFC" ERROR)
 chmod 644 "$LFC/docs/design/eval-ledger.tsv"
 [ -z "$lf_miss" ] || lf_fail="$lf_fail [an unreadable ledger: not ERROR: $lf_miss — $(grep -F "$(printf '%s' "$lf_miss" | cut -c1-40)" "$LF/dc.out" | head -1 | cut -c1-200)]"
-if [ -z "$lf_fail" ]; then pass "ledger-fired-if (eleven reversal conditions read the ledger: HOLDS here, FIRED on a ledger past each clause, ERROR on one that cannot be read)"
+if [ -z "$lf_fail" ]; then pass "ledger-fired-if (nine reversal conditions read the ledger: HOLDS here, FIRED on a ledger past each clause, ERROR on one that cannot be read)"
 else failc "ledger-fired-if" "$lf_fail"; fi
 
 # 116. holdout-kept-out: a held-out case stays held out. The verifier plan's rule 31 lets one

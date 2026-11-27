@@ -47,6 +47,7 @@ owner's yes at the time. T9 and T10 need a paid run and wait for Sprint 35.
   - After: T6
   - Done when: `sh scripts/smoke.sh --no-model </dev/null` → check 115 `PASS`, exit 0; `sh plugins/shipkit/scripts/decision-check.sh . --run` → 0 fired, 0 error(s)
   - Note (2026-11-18): `scripts/evals-ledger.sh` was added to Files. Check 115 showed a ledger that cannot be read gave decision 0002 `HOLDS`: the queries ended in a pipe to `sort` or `cat`, whose status hid awk's failure. The queries now exit 2 on a ledger they cannot read and on an awk failure, so a command built on them reads `ERROR`.
+  - Note (2026-11-27): decision 0009 superseded three of the eleven records (graders-and-eve's "fifty-ninth case", portfolio-run's "58 cases", rule-evals' "`--group` exists"), whose $25 clauses the 5.4.0 release run fired. Check 115 now reads nine: 0009 in their place. `design.md`'s table marks the three and adds 0009.
 - [x] **T8** CI enforces the briefing's limit again → REQ-18
   - Files: .github/workflows/lint.yml, scripts/smoke.sh, .shipkit/specs/honest-evidence/spec.md
   - Test: scripts/smoke.sh check 105 (`timing-switch`), changed: the `smoke-no-model` job does not set `SMOKE_TIMING`, and the switch still works when set by hand
