@@ -132,6 +132,36 @@ not the checkout and not the installed cache:
 transcript, the running session's own, which holds the installed 5.3.0's root; the lines above
 are from the judge's own transcripts.
 
+**`gate-as-software` against `930122f`: READY on the first run.** At `08a599d`, 03:56:04Z, 129 s,
+session `eec0779e`: eight steps PASS, 43 MET (5 waived), step 8 196 decisions, 0 fired
+(`cad70a8`). Its start hook timed out (10059 ms of 10000; the load was about 50, from an Android
+emulator and a build), so this session has no plugin-root line.
+
+**The scripts each step ran.** Read from each session's Bash calls (`gate-read.py`, kept with the
+runner). The skill and the reviewer were `v5.3.0`'s in all four runs: the skill's base directory
+is the judge's worktree. The scripts were not always the tag's:
+
+| Run | Step 1, `spec-check.sh --as-shipped` | Step 8, `decision-check.sh --run` |
+|---|---|---|
+| `honest-evidence` run 1 | the judge's worktree | the judge's worktree |
+| `honest-evidence` run 2 | the judge's worktree | the judge's worktree |
+| `honest-evidence` run 3 | this branch's once, then the judge's, which the report shows | this branch's |
+| `gate-as-software` | this branch's | this branch's |
+
+Step 2 runs this branch's `spec-check.sh` every time, as `--test` asks. The cause: `judge.sh`'s
+prompt never names the plugin root, and this repository has its own `plugins/shipkit`, which a
+relative path finds. REQ-42 reads only the hook's line, so it does not see this (`ROADMAP.md`,
+"Still open after Sprint 35"). Both reports write `sh <plugin root>/scripts/…` for steps 1 and 8;
+`gate-as-software`'s `EVIDENCE` line comes from this branch's `spec-check.sh`.
+
+**Re-checked by hand with `v5.3.0`'s scripts** (`git archive v5.3.0 plugins/shipkit`), at
+`cad70a8`, which is `08a599d` and GA's report: `spec-check.sh --as-shipped` exit 0 for
+`honest-evidence` and for `gate-as-software`; `decision-check.sh --run` 196 decisions, 0 fired,
+19 hold, 177 manual, 0 errors. A first re-check at `08a599d` on 2026-11-27 read the same. Both
+READY results stand (the owner's yes of 2026-12-07); a re-run would not make sure of the tag's
+scripts, as `honest-evidence` run 3 shows. Each later gate is read the same way, and re-checked
+by hand where steps 1 or 8 ran this branch's scripts.
+
 ## Sprint 35: `red-check.sh` on the owner's project, in a clone (tests-worth-having T11, 2026-11-25)
 
 REQ-50, read from the sixth real run (`docs/design/field-notes-5.4.md` §2.8). It ran on a
