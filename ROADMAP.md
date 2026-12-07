@@ -12,16 +12,16 @@ knowledge layer for Claude Code**: map, elders, registry. That was reached at 3.
 plan (`docs/plans/quality-gate-sprint-plan.md`, approved 2026-10-05) set the one above and
 shipped it in seven sprints.
 
-**Status (as of 2026-11-26, v5.3.0, releasing 5.4.0):** Sprints 1 to 7 of the quality-gate plan,
-8 to 10 of the evidence plan, 11 to 13 of the field plan, 14 to 16 of the portfolio plan, 17 to 19
-of the second-run plan, 20 to 22 of the thinning plan, 23 to 25 of the binding plan and 26 to 28
-of the machine plan (`docs/plans/machine-sprint-plan.md`, one release, 5.2.0) are done. 5.3.0 came
-after them, outside a plan: the `goldfish` agent's cold read of a spec at `/shipkit:spec`'s design
-gate (spec `spec-goldfish`). Sprints 29 to 34 of the verifier plan
-(`docs/plans/verifier-sprint-plan.md`, approved 2026-11-17) are merged untagged, and Sprint 35
-releases all seven as one, **5.4.0**; see "The verifier plan" below. Everything in this document is
-shipped except 5.4.0 until its tag, and the items under "Still open after Sprint 35" and "Still open
-after Sprint 28", which seed the plan after (each item carries a note when a sprint pays it).
+**Status (as of 2026-12-07, v5.4.0):** Sprints 1 to 7 of the quality-gate plan, 8 to 10 of the
+evidence plan, 11 to 13 of the field plan, 14 to 16 of the portfolio plan, 17 to 19 of the
+second-run plan, 20 to 22 of the thinning plan, 23 to 25 of the binding plan and 26 to 28 of the
+machine plan (`docs/plans/machine-sprint-plan.md`, one release, 5.2.0) are done. 5.3.0 came after
+them, outside a plan: the `goldfish` agent's cold read of a spec at `/shipkit:spec`'s design gate
+(spec `spec-goldfish`). Sprints 29 to 35 of the verifier plan (`docs/plans/verifier-sprint-plan.md`,
+approved 2026-11-17) are done too, one release, **5.4.0**; see "The verifier plan" below.
+Everything in this document is shipped except the items under "Still open after Sprint 35" and
+"Still open after Sprint 28", which seed the plan after (each item carries a note when a sprint
+pays it).
 
 ## The quality-gate plan — ✅ Sprints 1–7 SHIPPED 2026-10-05 to 2026-10-06
 
@@ -35,7 +35,7 @@ after Sprint 28", which seed the plan after (each item carries a note when a spr
 | 6 | 3.7.0 | `Fired-if` commands on decisions and `decision-check.sh`; `portfolio-digest.sh` and `/shipkit:ask --all digest` |
 | 7 | 4.0.0 | The trim audit (five cuts, sixteen trims), lint-held limits, the README around the loop, Playbook 4, this roadmap |
 
-## The verifier plan — Sprints 29–35
+## The verifier plan — ✅ Sprints 29–35 SHIPPED 2026-11-17 to 2026-12-07 as 5.4.0
 
 Full plan: [`docs/plans/verifier-sprint-plan.md`](docs/plans/verifier-sprint-plan.md), approved
 2026-11-17: what checks the gate's checks, in seven sprints and one release, 5.4.0. What the

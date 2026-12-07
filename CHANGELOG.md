@@ -4,7 +4,7 @@ All notable changes to Shipkit are documented here. Newest first. Every entry op
 **What changed for you**, in plain words; the ledger — which decision, which number, which
 file — follows it (from 2026-10-22; the three entries before it carry the paragraph too).
 
-## [5.4.0] — 2026-11-26
+## [5.4.0] — 2026-12-07
 
 **What changed for you.** The gate's evidence now comes from a script, and it says how much was
 tested. `/shipkit:ship` runs `ship-check.sh` for each step that is a command (the spec check, the
