@@ -144,6 +144,11 @@ named):
   `plugins/shipkit/hooks/hooks.json`, `v5.3.0`'s too) took 10059 ms in the `gate-as-software` gate
   at a load of about 50, so that session had no plugin-root line (`eval-history.md`, "Release
   gates 5.4.0").
+- **A gate's report can fail the project's own lint** — the ship skill pastes the reviewer's reply
+  whole, and the reviewer quoted `scripts/smoke.sh` by its absolute path; step 2 runs the tests
+  before the report is written, so `running-the-change`'s gate read READY and the next gate's step
+  2 failed on its report (lint check 7). Fixed by hand in `575e171` (`eval-history.md`, "Release
+  gates 5.4.0").
 - **Fixed in Sprint 35:** the static `verify` skill's step 3 left out step 2's `--timeout 90`, and
   two runs of three copied step 3 without it (`eval-results-5.4.md` §6); step 3's command now
   carries it, and check 130 reads it (`f8db68a`).
