@@ -259,7 +259,7 @@ placeholders that overlay uses (Phase 1 step 4).
 **The overlay's skills are optional (5.0.0).** By default the script installs the rules and
 the `CLAUDE.md` section only; a skill copied into `.claude/skills/` is listed in every session
 of this project. Where the overlay ships skills (the tables below), ask **once**, naming the
-count: "The `rails` overlay ships 4 skills (`/new-feature`, `/release`, two knowledge bases);
+count: "The `rails` overlay ships 5 skills (`/new-feature`, `/release`, `/verify`, two knowledge bases);
 each is listed in every session here — install them too?" On yes, pass `--with-skills` before the plugin root. **Non-interactive** (a headless
 run, or the user said to take defaults): install no skills and say so in the summary.
 
@@ -282,6 +282,9 @@ placeholders, and **fails with exit 2 listing any placeholder you did not pass**
 `TODO: …` value rather than omitting one. If one overlay fails, fix it and re-run that overlay;
 the others are already installed. Relay every manifest in the summary.
 
+If no overlay was installed, or none of the installed ones takes `TEST_COMMAND`, record the
+detected command yourself: `sh "<root>/scripts/test-command.sh" . --record '<the test command>'`.
+
 `.claude/skills/` is shared with the user's own skills. If the script reports that a skill file
 "already exists and shipkit did not install it — kept yours", nothing was overwritten: tell the
 user which overlay skill was skipped and ask whether to keep theirs (the default) or replace it.
@@ -302,12 +305,12 @@ to merge them. Edit neither section — the project's is theirs, shipkit's is re
 
 | Base | Skills | Rules | Knowledge bases (skills with `user-invocable: false`) |
 |-------|--------|-------|---------|
-| `rails` | `/new-feature`, `/release` (its Phase 1 carries the `brakeman` and asset checks `/deploy-check` had until 5.0.0; `/safety-check`'s list lives in the rules and the review lens) | `gemfile.md`, `rails.md` | `code-review-standards-rails`, `ai-rails` |
+| `rails` | `/new-feature`, `/release`, `/verify` (its Phase 1 carries the `brakeman` and asset checks `/deploy-check` had until 5.0.0; `/safety-check`'s list lives in the rules and the review lens) | `gemfile.md`, `rails.md` | `code-review-standards-rails`, `ai-rails` |
 | `react` (standalone) | `/component` | `package-json.md`, `react.md` | — |
 | `python` | `/new-feature` | `pyproject.md`, and `django.md` on a Django project | — |
 | `go` | `/new-feature` | `go-mod.md` | — |
-| `elixir` | `/new-feature` | `mix-deps.md` | — |
-| `static` | `/audit` | — | — |
+| `elixir` | `/new-feature`, `/verify` | `mix-deps.md` | — |
+| `static` | `/audit`, `/verify` | — | — |
 
 **Add-ons:**
 

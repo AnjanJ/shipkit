@@ -1,7 +1,7 @@
 # Spec: running the change
 
 > Spec accepted at commit `49a3284` on sprint-34/running-the-change.
-> Status: open
+> Status: shipped
 > Paths: plugins/shipkit/scripts/verify-run.sh, plugins/shipkit/scripts/guard-commit.sh, plugins/shipkit/scripts/commit-gate.sh, plugins/shipkit/hooks/hooks.json, plugins/shipkit/stacks/elixir/.claude/skills/verify/, plugins/shipkit/stacks/static/.claude/skills/verify/, scripts/smoke.sh, scripts/lint.py, docs/design/context-cost.md, docs/design/trim-audit-checks.md, docs/plans/verifier-sprint-plan.md, scripts/evals-map.tsv, docs/design/eval-cases.md, plugins/shipkit/evals/, GUIDE.md
 > Tests: scripts/smoke.sh
 

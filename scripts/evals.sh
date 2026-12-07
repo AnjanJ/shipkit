@@ -1,7 +1,7 @@
 #!/bin/sh
 # Run every shipkit eval case (plugins/shipkit/evals/). Real model calls: run before a release,
 # not on every push. Extra arguments go to `claude plugin eval`, e.g. `--case hello`.
-# Exits non-zero if any case scores below 2 of 3 — or below 3 of 5 for the sixteen watch cases,
+# Exits non-zero if any case scores below 2 of 3 — or below 3 of 5 for the seventeen watch cases,
 # whose case.yaml carries `runs: 5` (4.12.0; `--runs 3` passed through puts every case back to
 # three). See plugins/shipkit/evals/README.md.
 # `--group <name>` (first argument) runs only the cases named <name>-* — every case is named

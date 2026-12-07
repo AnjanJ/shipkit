@@ -46,6 +46,8 @@ files. Each commit leaves the build/tests green. Never `--no-verify`.
          break and how to undo it.
   Follow-ups: (only if the commit deliberately leaves gaps) what's left for later.
   Refs: (only if applicable) #issue / PR / link.
+
+  Verified: tests (<command> → exit 0)
   ```
 
 **Never** add a co-author/`Co-Authored-By` trailer unless the user explicitly asks. Never
@@ -80,11 +82,17 @@ Emphasis from the user (optional): $ARGUMENTS
    ("`npm test` → 24 pass"), or that it's docs/config with no test surface. Do not claim a
    verification you didn't perform. If tests should exist and don't, say so in Follow-ups.
 
-5. **Commit.** Imperative subject ≤72 chars, prefixed by type (`feat`/`fix`/`refactor`/
+5. **Stamp it.** End every message with one paragraph of its own, a single line, written after
+   you read the result: `Verified: tests (<command> → exit 0)`, `Verified: gate (<report file>)`,
+   `Verified: brief-verify (<slug>/<task>)`, `Verified: ran (<the verify-run.sh line>)`, or
+   `Verified: none (<reason>)`. Put a blank line before it and make it
+   the message's last paragraph, after any `Refs` line: git reads it as a trailer only there.
+
+6. **Commit.** Imperative subject ≤72 chars, prefixed by type (`feat`/`fix`/`refactor`/
    `docs`/`chore`/`test`/`perf`). No `Co-Authored-By` trailer unless the user asked for one.
    Never `--no-verify`. If on the default branch for non-trivial work, branch first.
 
-6. **Report** the one-line result (branch + short SHA + subject). Don't paste the whole diff.
+7. **Report** the one-line result (branch + short SHA + subject). Don't paste the whole diff.
 
 ## Guardrails
 - **Atomic or ask.** Tangled changes get split or questioned, never silently bundled.

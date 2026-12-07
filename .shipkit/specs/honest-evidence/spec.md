@@ -1,7 +1,7 @@
 # Spec: honest evidence
 
 > Spec accepted at commit `5367060` on sprint-29/honest-evidence.
-> Status: open
+> Status: shipped
 > Paths: scripts/smoke.sh, plugins/shipkit/scripts/, plugins/shipkit/skills/ship/, plugins/shipkit/skills/spec/, .github/workflows/, GUIDE.md, docs/design/smoke-audit-5.4.md
 > Tests: scripts/, .github/workflows/
 

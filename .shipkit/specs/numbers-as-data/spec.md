@@ -1,7 +1,7 @@
 # Spec: numbers as data
 
 > Spec accepted at commit `398d1c9` on sprint-31/numbers-as-data.
-> Status: open
+> Status: shipped
 > Paths: scripts/evals.sh, scripts/evals-ledger.sh, scripts/evals-map.tsv, scripts/evals-for-diff.sh, scripts/lint.py, scripts/smoke.sh, docs/design/eval-ledger.tsv, docs/design/eval-history.md, docs/design/eval-cases.md, plugins/shipkit/evals/README.md, plugins/shipkit/scripts/briefing.sh, plugins/shipkit/scripts/spec-check.sh, .github/workflows/lint.yml, .shipkit/decisions/
 > Tests: scripts/smoke.sh
 

@@ -1,7 +1,7 @@
 # Spec: misses to checks
 
 > Spec accepted at commit `9e061ca` on sprint-32/misses-to-checks.
-> Status: open
+> Status: shipped
 > Paths: plugins/shipkit/evals/reviewer/, plugins/shipkit/evals/holdout/, plugins/shipkit/evals/escape/, plugins/shipkit/evals/lib/review-fixture.sh, plugins/shipkit/scripts/checks-match.sh, .shipkit/checks.md, .shipkit/specs/numbers-as-data/spec.md, scripts/evals-map.tsv, scripts/evals-for-diff.sh, scripts/evals-ledger.sh, scripts/evals.sh, scripts/lint.py, scripts/smoke.sh, scripts/grader-check.sh, scripts/grader-replies/, docs/design/eval-cases.md, GUIDE.md, plugins/shipkit/agents/reviewer.md, plugins/shipkit/skills/escape/, plugins/shipkit/skills/ship/
 > Tests: scripts/smoke.sh
 

@@ -63,12 +63,12 @@ text each one applies.
   - After: T9
   - Done when: `sh scripts/smoke.sh --no-model </dev/null` → check 105 `PASS`, exit 0
   - Note (2026-11-18): the CI job's second run failed check 30 at 1.53 s of CPU, best of three; its first read 0.96 s. It was not run again (the verifier plan's rule 30). The owner's yes of the same day covers the three requirements and the design's seventh record.
-- [ ] **T10** Sprint 35: the ship report carries the evidence line and the block of changed requirements, and the gate's reply says when the result rests on reading alone → REQ-34, REQ-35, REQ-36
+- [x] **T10** Sprint 35: the ship report carries the evidence line and the block of changed requirements, and the gate's reply says when the result rests on reading alone → REQ-34, REQ-35, REQ-36
   - Files: plugins/shipkit/skills/ship/SKILL.md, plugins/shipkit/skills/ship/reference.md, scripts/smoke.sh
   - Test: scripts/smoke.sh check 29 (`ship-gate`), extended: the report of a fully waived fixture carries `> Evidence: 0 of` and its reply says the result rests on reading alone
   - After: T8, T12
   - Done when: the baseline of Sprint 35 is read by the owner; `sh scripts/smoke.sh --only 29 </dev/null` → check 29 `PASS`, exit 0
-- [ ] **T11** Sprint 35: the spec skill asks where the tests live, and its reference describes the `> Tests:` line → REQ-37, REQ-38
+- [x] **T11** Sprint 35: the spec skill asks where the tests live, and its reference describes the `> Tests:` line → REQ-37, REQ-38
   - Files: plugins/shipkit/skills/spec/SKILL.md, plugins/shipkit/skills/spec/reference.md, scripts/smoke.sh
   - Test: none: REQ-37 is read from the record of Sprint 35's real run, REQ-38 against the reference file
   - After: T10

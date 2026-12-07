@@ -70,12 +70,12 @@ the owner, with the input it failed on, before any change to `spec-check.sh` or 
   - Test: none: REQ-44 is prose, read against `GUIDE.md`
   - After: T8
   - Done when: `GUIDE.md` has a section "Red at base" after "Checks that a diff triggers" that gives the four verdict words, says a `--link` folder is shared with the project it is pointed at, and says it is run by hand; `bash scripts/lint.sh` → 0 error(s)
-- [ ] **T10** Sprint 35: both probes run, and text only where they miss → REQ-6, REQ-17, REQ-48, REQ-49
+- [x] **T10** Sprint 35: both probes run, and text only where they miss → REQ-6, REQ-17, REQ-48, REQ-49
   - Files: plugins/shipkit/skills/spec/reference.md, plugins/shipkit-workflows/skills/migration-plan/SKILL.md, docs/design/eval-history.md
   - Test: none: REQ-6 and REQ-17 start a model, and REQ-48 and REQ-49 are read from Sprint 35's record
   - After: T9
   - Done when: `eval-history.md` holds, for each of W2 to W5, the probe's reading before, whether the text went in, and the reading after
-- [ ] **T11** Sprint 35: `red-check.sh` is read on the clone of the owner's project → REQ-50
+- [x] **T11** Sprint 35: `red-check.sh` is read on the clone of the owner's project → REQ-50
   - Files: docs/design/eval-history.md
   - Test: none: REQ-50 is read from Sprint 35's record
   - After: T10

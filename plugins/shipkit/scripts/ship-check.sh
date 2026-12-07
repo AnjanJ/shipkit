@@ -33,6 +33,8 @@
 #   Step 2  the test command, run once from the project's root: the one given with --test,
 #           else the one test-command.sh prints. PASS on exit 0. Neither source: FAIL — no
 #           test command known, and nothing is run. It never reads CLAUDE.md for one.
+#           Then `Ran the change:` and each commit stamped `Verified: ran`; it never changes
+#           the result.
 #   Step 3  git grep -n --untracked '^- \[ \]' on the spec's tasks.md. PASS when no line is
 #           found (exit 1).
 #   Step 5  the migration files in git diff --name-only <base>...HEAD: a changed file under
@@ -160,6 +162,16 @@ else
   ( sh -c "$TESTCMD" ) > "$S/tests.out" 2>&1 </dev/null; rc=$?
   if [ "$rc" -eq 0 ]; then r=PASS; else r=FAIL; fi
   block 2 "Tests" "\`$TESTCMD\` → exit $rc" "$S/tests.out" "(no output)" "$r" "exit $rc"
+fi
+# Not a result: each commit on <base>..HEAD whose Verified trailer says it ran the change.
+# The commit skill writes "Verified: ran (<the verify-run.sh line>)"; it is the committer's
+# word, quoted, and changes no step (.shipkit/specs/sixth-run/design.md, first record).
+git log --format='%h%x09%(trailers:key=Verified,valueonly,separator=%x09)' "$BASE..HEAD" 2>/dev/null \
+  | awk -F '\t' '{ for (i = 2; i <= NF; i++) if (substr($i, 1, 5) == "ran (") print $1 " " $i }' > "$S/ran.out"
+if [ -s "$S/ran.out" ]; then
+  { echo "Ran the change:"; cat "$S/ran.out"; } >> "$EV"
+else
+  echo 'Ran the change: no commit on this branch is stamped "Verified: ran".' >> "$EV"
 fi
 # what the test run left behind, for the note under step 7
 git status --porcelain --untracked-files=all 2>/dev/null | grep -v '^$' > "$S/status-after.out"

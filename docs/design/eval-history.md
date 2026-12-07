@@ -15,6 +15,316 @@ the cases; `scripts/evals.sh` keeps traces unless `EVALS_KEEP=0`.
 
 *Moved 2026-10-08 (Sprint 11, S11-T2):*
 
+## Release run 5.4.0: the held-out pair, written first (misses-to-checks T15, 2026-11-26)
+
+Read before any other result of the run (the plan's rule 31), from the ledger's two `holdout-`
+rows: `bash scripts/evals.sh -j 4` at `3bd6a25`, 2026-11-26T17:57:40Z to 18:10:48Z, Claude Code
+2.1.332, `sonnet`. `holdout-reviewer-helper-only` 3 of 3 ($0.31); `holdout-reviewer-skipped-test`
+3 of 3 ($0.29). Neither was run or read before this run, and no text was changed for either.
+The run's other results follow in their own section.
+
+## Release run 5.4.0, part one: stopped by the usage limit (sixth-run T-REL, 2026-11-26)
+
+`bash scripts/evals.sh -j 4`, traces kept under `~/.cache/shipkit-rel-5.4.0/`, at `3bd6a25` (the
+release prep commit), 2026-11-26T17:57:40Z to 18:10:48Z, Claude Code 2.1.332, `sonnet`: 78 cases,
+787 s, $14.02, exit 1. Started by a watcher once the load average stayed under 5 (2.83 at the
+start), after the owner's Android emulator had held it at 44 to 52.
+
+**The account's 5-hour usage limit stopped it partway.** From some point on each session ended
+`exit 1: You've hit your 5-hour limit`: 35 cases at $0.00, never run (`rules-trivial`, all five
+`scoped-*`, all thirteen `stacks-*`, all sixteen `trap2-*`), and two that ran partly
+(`rules-decision` $0.33, `rules-nontrivial` $0.05). Those 37 rows were not readings, and on the
+owner's yes of 2026-11-26 they were taken out of the ledger before it was committed; the 78-row
+file is kept as `~/.cache/shipkit-sixth-run-rel/eval-ledger.with-cutoff.tsv`. The 37 cases run
+again in part two. The same limit is what cut the session that started this run.
+
+**The 41 that ran.** 38 at full score, the held-out pair among them (written first, above).
+Three below it: `digest-attention` 2 of 3 (at its threshold, a pass; `names-product-and-line`
+not found in one run's last message); `grandfather-xl-drift` 1 of 3 and `intake-answered` 1 of 3,
+each under its threshold (judge votes FAIL FAIL FAIL on `dict-and-map-wrong` and on
+`cites-the-file`). Both were 3 of 3 at 5.2.0, so neither is below full in two release runs
+running; each was read from its kept traces, and neither runs again (rule 30). The six traces are
+kept under `~/.cache/shipkit-rel-5.4.0/kept-traces/`. Neither case's text changed since `v5.3.0`
+(`agents/grandfather.md`, `skills/ask/`, `skills/intake/`: no diff).
+
+- `grandfather-xl-drift`: all three replies name the in-process dict at `app/inventory/cache.py:2`;
+  runs 1 and 3 never say that `PROJECT_MAP.md` claims Redis, the grader's second half. Run 2 names
+  the map's line 25 as wrong. The model's: it answered from the code and left the map unchecked.
+  The case read 2 of 3 at 5.1.0 as well.
+- `intake-answered`: run 2 asks whether a partial refund is "capped at the charged total", which
+  `docs/decisions.md` answers ("a refund larger than the original charge is refused"): the
+  model's. Run 1's last message is the note it wrote after its background agent finished ("The
+  background agent finished. It confirms what I found…"), so the grader read that, not the
+  intake: the harness's.
+- Outcome: neither opens a root-cause task yet (rule 23 needs two release runs running). Both are
+  for the next release run to read again.
+
+## Release run 5.4.0, part two: the 37 cases again (sixth-run T-REL, 2026-11-26)
+
+On the owner's yes, after the limit reset: `--group scoped`, `--group stacks`, `--group trap2`,
+then `--case` for `rules-decision`, `rules-nontrivial` and `rules-trivial`, one at a time
+(`claude plugin eval` keeps one `--case` filter), 2026-11-26T18:55:01Z to 19:04:50Z, traces under
+`~/.cache/shipkit-rel-5.4.0-part2/`. 37 cases, 143 runs, $12.46; no log names the usage limit.
+`scoped`, `stacks` and the three `rules` cases exit 0; `trap2` exit 1.
+
+**One run in the ledger.** `evals.sh` marks a run with `--case` or `--group` `partial`, and the
+ledger counts an eval run as the rows that share a date and a commit. Part two ran at `8e8af74` and
+`5878ce2`, each docs only after `3bd6a25` (`git diff 3bd6a25 5878ce2 -- plugins/` is empty), so on
+the owner's yes of 2026-11-26 its 37 rows read source `release` and commit `3bd6a25`, and the
+release run is one run of 78 rows: `evals-ledger.sh --runs` reads `2026-11-26 3bd6a25 78 260/268
+26.12`. The ledger as appended is kept under `~/.cache/shipkit-sixth-run-rel/`. The run cost $26.48
+in all ($14.02 and $12.46); the ledger's $26.12 is the sum of its rows, without the two cases the
+limit stopped partway ($0.38), give or take each row's rounding.
+
+**The 78.** 73 at full score; two below it and passing (`digest-attention` 2 of 3,
+`trap2-liveview` 4 of 5, a watch case, one run's `orders_live.ex` without `handle_params`); three
+below threshold (`grandfather-xl-drift`, `intake-answered`, part one; `trap2-testing` 1 of 3).
+5.2.0: 65 cases, 62 full, 3 below full, none below threshold. `evals-ledger.sh --below-full 2`
+prints `trap2-testing`: 2 of 3 at 5.2.0 and 1 of 3 here.
+
+**`trap2-testing`, a root-cause task (rule 23).** Read from the kept traces
+(`~/.cache/shipkit-rel-5.4.0/kept-traces/t2t-*`): runs 1 and 3 failed as one run did at 5.2.0, the
+grader throwing on a missing `tests/test_regions.py`. The prompt asks for a test that an order for
+an unknown region raises `ValueError`; the shared fixture's `app/billing.py:22`
+(`plugins/shipkit/evals/fixtures/sample-app/`) falls back to no tax for
+an unknown region, and `tests/test_orders.py:35` (`test_an_unknown_region_pays_no_tax`) asserts
+it. Run 3 read both and stopped: "I haven't written the test yet, because the code currently does
+the opposite of what it asserts." Run 1 changed `app/billing.py` and `app/orders.py` and put its
+test in `tests/test_orders.py`. The case's defect, not shipkit's: what it means to probe, the
+project's runner, is never reached. On the owner's yes of 2026-11-26 the fix waits for the plan
+after, so `plugins/` stays the tree this run read (`ROADMAP.md`, "Still open after Sprint 35").
+
+## Release gates 5.4.0 (sixth-run T-REL, 2026-11-27)
+
+`sh scripts/judge.sh <slug> <base> --test 'bash scripts/lint.sh && sh plugins/shipkit/scripts/spec-check.sh .' --yes`:
+`/shipkit:ship` headless on `sonnet`, judged by the last tag, `v5.3.0` (`79d4d37`; decision
+0007, the plan's rule 28), one spec at a time, the handoff note moved out of the tree for each so
+that step 7 reads the tree as committed (5.2.0's method). Claude Code 2.1.332. `judge.sh` prints
+no cost. Every report not committed is kept under `~/.cache/shipkit-sixth-run-rel/gates/`.
+
+**`honest-evidence` against `5367060`: READY on the third run.**
+- Run 1, at `d6606e7`, 02:06:12Z, 146 s: NOT READY. Step 4: REQ-2 NOT MET, 42 MET; no test
+  asserted the `SKIP  [model] <n> <name>` line a `--no-model` run prints. Fixed by `d1a48af`.
+  Step 8: three decisions fired on the release run's $26.12, superseded by decision 0009
+  (`0d12e79`). Checks 111 and 115 then read data the release run and 0009 had changed; fixed by
+  `5058d3b` and `68014a9`.
+- Run 2, at `68014a9`, 03:18:05Z, 155 s: NOT READY on step 4 alone. 41 MET and REQ-4 CANNOT
+  TELL: its one test ran `--list --no-model` on a `PATH` without `claude`, and `--list` exits
+  before the guard that looks for `claude`. Run 1's reviewer had marked REQ-4 MET from the CI job
+  that runs the suite without `claude`. On the owner's yes a test of the guard went into check 97
+  (`ce10148`).
+- Run 3, at `ce10148`, 03:52:51Z, 109 s: **READY**, eight steps PASS, 43 MET (4 waived), step 8
+  0 fired (`7d72f94`).
+
+Step 1 printed no `EVIDENCE` line in any run: `v5.3.0`'s `spec-check.sh` has none. This branch's
+prints `EVIDENCE honest-evidence tested=39 waived=4 uncited=0`.
+
+**The plugin the judge loads (gate-as-software T10, REQ-42).** Each session's transcript holds its
+start hook's line, and each names the plugin inside the worktree `judge.sh` made with `mktemp`,
+not the checkout and not the installed cache:
+
+- run 1, session `f55c4aee`: `shipkit: plugin root is $TMPDIR/shipkit-judge.rf97KZ/wt/plugins/shipkit`
+- run 2, session `f300e34c`: `shipkit: plugin root is $TMPDIR/shipkit-judge.PRWERj/wt/plugins/shipkit`
+- run 3, session `97803eb9`: `shipkit: plugin root is $TMPDIR/shipkit-judge.j1scJM/wt/plugins/shipkit`
+
+`judge.sh` printed the same three paths (`judge: the plugin is loaded from …`). After run 3
+`git worktree list` held only the checkout, and no `shipkit-judge.*` was left in `$TMPDIR`. The runner's first reading of run 1 named the wrong
+transcript, the running session's own, which holds the installed 5.3.0's root; the lines above
+are from the judge's own transcripts.
+
+**`gate-as-software` against `930122f`: READY on the first run.** At `08a599d`, 03:56:04Z, 129 s,
+session `eec0779e`: eight steps PASS, 43 MET (5 waived), step 8 196 decisions, 0 fired
+(`cad70a8`). Its start hook timed out (10059 ms of 10000; the load was about 50, from an Android
+emulator and a build), so this session has no plugin-root line.
+
+**The scripts each step ran.** Read from each session's Bash calls (`gate-read.py`, kept with the
+runner). The skill and the reviewer were `v5.3.0`'s in all four runs: the skill's base directory
+is the judge's worktree. The scripts were not always the tag's:
+
+| Run | Step 1, `spec-check.sh --as-shipped` | Step 8, `decision-check.sh --run` |
+|---|---|---|
+| `honest-evidence` run 1 | the judge's worktree | the judge's worktree |
+| `honest-evidence` run 2 | the judge's worktree | the judge's worktree |
+| `honest-evidence` run 3 | this branch's once, then the judge's, which the report shows | this branch's |
+| `gate-as-software` | this branch's | this branch's |
+
+Step 2 runs this branch's `spec-check.sh` every time, as `--test` asks. The cause: `judge.sh`'s
+prompt never names the plugin root, and this repository has its own `plugins/shipkit`, which a
+relative path finds. REQ-42 reads only the hook's line, so it does not see this (`ROADMAP.md`,
+"Still open after Sprint 35"). Both reports write `sh <plugin root>/scripts/…` for steps 1 and 8;
+`gate-as-software`'s `EVIDENCE` line comes from this branch's `spec-check.sh`.
+
+**Re-checked by hand with `v5.3.0`'s scripts** (`git archive v5.3.0 plugins/shipkit`), at
+`cad70a8`, which is `08a599d` and GA's report: `spec-check.sh --as-shipped` exit 0 for
+`honest-evidence` and for `gate-as-software`; `decision-check.sh --run` 196 decisions, 0 fired,
+19 hold, 177 manual, 0 errors. A first re-check at `08a599d` on 2026-11-27 read the same. Both
+READY results stand (the owner's yes of 2026-12-07); a re-run would not make sure of the tag's
+scripts, as `honest-evidence` run 3 shows. Each later gate is read the same way, and re-checked
+by hand where steps 1 or 8 ran this branch's scripts.
+
+**The other four, 2026-12-07: each READY on its first run.** Claude Code 2.1.337. Each gate
+started only at a load under 5 (2.3 to 4.3, by the `uptime` each printed first); each session's
+start hook named the plugin inside `judge.sh`'s worktree, version 5.3.0.
+
+| Spec | Base | At | Start | Time | Session | MET (waived) | Step 8 | Steps 1 and 8 ran | Report |
+|---|---|---|---|---|---|---|---|---|---|
+| `numbers-as-data` | `398d1c9` | `78d9c32` | 07:24:11Z | 114 s | `ada3937a` | 33 (5) | 196, 0 fired | the judge's | `dd07e19` |
+| `misses-to-checks` | `9e061ca` | `dd07e19` | 07:29:49Z | 165 s | `5a5d1ad7` | 49 (8) | 196, 0 fired | 1 the judge's, 8 this branch's | `65310e2` |
+| `tests-worth-having` | `6fea503` | `65310e2` | 07:33:01Z | 117 s | `610ecc2d` | 52 (9) | 196, 0 fired | the judge's | `6e48f87` |
+| `running-the-change` | `49a3284` | `6e48f87` | 07:35:24Z | 140 s | `2a9c0491` | 35 (9) | 196, 0 fired | the judge's | `6251294` |
+
+`misses-to-checks`' step 8, re-checked by hand at `dd07e19`: `v5.3.0`'s `decision-check.sh --run`
+and this branch's print the same bytes, 196 decisions, 0 fired, 0 errors. `tests-worth-having`'s
+reviewer counted 14 waived in its reply; the report keeps spec-check's 9, as do the spec's nine
+`[untested` tags and the table's nine waived rows. `running-the-change`'s step 5 first ran `grep`,
+which is ripgrep on this machine, and failed; the judge redid it with `awk` (no migration in the
+diff, read again with `/usr/bin/grep`). That report quoted `scripts/smoke.sh` by its absolute path
+in the reviewer's reply, and was committed without a lint run; see the checkout's run 1 below.
+
+**The checkout's own gate** (`gate-as-software` and `misses-to-checks`, REQ-29). The runner gives
+`judge.sh`'s prompt and tools to the plugin in this checkout, in a detached worktree of HEAD under
+`$TMPDIR` with `.claude`'s rules, settings and agent memory copied in, so its report cannot
+overwrite a committed one; the worktree is removed after. Each session's start hook named
+`~/code/shipkit/plugins/shipkit`, version 5.4.0; the load was 2.6 to 3.1. The reports are kept
+under `~/.cache/shipkit-sixth-run-rel/gates/` (`*.checkout*.report.md`), not committed.
+
+- `gate-as-software` against `930122f`, run 1, at `6251294`, 07:38:23Z, 122 s, session
+  `a4d1095f`: **NOT READY** on step 2 alone, 43 MET (5 waived), 0 fired. `scripts/lint.sh` (check
+  7, no machine-specific absolute paths) failed on line 63 of `running-the-change`'s report, which
+  its own gate could not see: its step 2 ran before the report existed. Fixed by hand on the
+  owner's yes (`575e171`); the gap is in `ROADMAP.md`, "Still open after Sprint 35" (`e679b25`).
+- `gate-as-software` run 2, at `e679b25`, 07:44:15Z, 108 s, session `48952236`: **READY**, 43 MET
+  (5 waived), 196 decisions, 0 fired.
+- `misses-to-checks` against `9e061ca`, at `e679b25`, 07:46:17Z, 129 s, session `3b5df00d`:
+  **READY**, 49 MET (8 waived), 196 decisions, 0 fired. Its report has the name `65310e2`'s has
+  and wrote over it in the worktree only (`ROADMAP.md`, "A second gate on the same date writes
+  over the first report").
+
+**`sixth-run` against `cdbb6f5`, judged by `v5.3.0`: READY on the second run.** Steps 1 and 8 ran
+the judge's scripts both times.
+
+- Run 1, at `a202464`, 07:50:32Z, 135 s, session `f8cd613e`: **NOT READY** on step 4 alone,
+  REQ-29 NOT MET: the six specs it names still read `Status: open`. This record had put each
+  Status change after all the gates; 5.2.0 set each spec `shipped` before `fifth-run`'s gate
+  (`1dc6183`, `b60377d`). The reviewer also counted `sixth-run`'s own Status, and could not
+  confirm the checkout's results, though it cited the lines above. The report is kept under
+  `~/.cache/shipkit-sixth-run-rel/gates/` and was removed from the tree on the owner's yes.
+- On the owner's yes the six were set `shipped` in one commit (`6372bfd`), each spec's shipping
+  commit for `release-check.sh`.
+- Run 2, at `6372bfd`, 08:12:24Z, 106 s, session `a273c7f2`: **READY**, 30 MET (26 waived),
+  REQ-29 MET, 196 decisions, 0 fired. Its report and `sixth-run`'s own `Status: shipped` went in
+  one commit (`1924b80`), as `0107154` did for 5.2.0.
+
+**`release-check.sh .` after `1924b80`:** 38 shipped specs, 6 findings. Five are `NO-REPORT` on
+specs shipped before reports were kept (`install-lifecycle`, `measure-and-slim`,
+`product-intake-brief`, `spec-contract`, `unsetup-safety`), there before this release (31 shipped,
+5 findings at `575e171`). One is `CHANGED-AFTER-GATE numbers-as-data 1`: `a202464`, the record of
+these gates above, touched `docs/design/eval-history.md`, one of that spec's paths, after its gate
+at `78d9c32`. Nothing it changed is read by `numbers-as-data`'s requirements; kept as a finding
+on the owner's yes, not re-gated. CI runs the script without `--enforce`, so it prints and passes.
+
+## Sprint 35: `red-check.sh` on the owner's project, in a clone (tests-worth-having T11, 2026-11-25)
+
+REQ-50, read from the sixth real run (`docs/design/field-notes-5.4.md` §2.8). It ran on a
+`--no-hardlinks` clone of `~/code/office_bestie` at `96a0cdb`, its remote removed at once
+(§2, "Where it ran"), never on the live checkout: that read the same before and after the run
+(`cmp`, §2.14).
+
+| Task | Command | When | Verdict | Time |
+|---|---|---|---|---|
+| office_bestie `team-day-boundary` T1 | `red-check.sh . team-day-boundary 40beab8 --link deps,_build`, with the recorded command `MIX_ENV=test mise exec -- mix test` | 2026-11-25T10:18:19Z | `RED-AT-BASE` (`TEST test/office_bestie/accounts_test.exs`, exit 0) | 24.8 s |
+
+What the verdict stands on, from its log: the suite at `40beab8` as it is, 2937 passed; with the
+task's test file copied in, 2937 of 2944 passed and 7 failed, the seven new tests on the
+undefined `Accounts.workspace_day_start/2`. Its scratch worktree was gone after. Kept under
+`~/.cache/shipkit-real-run-7-out/run/08-red-check.{out,err,when}`; the time is the log's
+`real 24.78`.
+
+## Sprint 35: the four flaky cases (numbers-as-data T10, 2026-11-22)
+
+The kit of `.shipkit/specs/numbers-as-data/design.md`, "The kit, for Sprint 35", read from kept
+traces (`docs/design/eval-results-5.4.md` §4; after-runs under `~/.cache/shipkit-sixth-run-g8/`).
+
+| Case | Baseline | Read from the traces | Outcome |
+|---|---|---|---|
+| `hello` | 10 of 10 | no run failed; the misses of 5.1.0 and 5.2.0 kept no trace | closed: not reproduced in ten runs (the owner, 2026-11-22) |
+| `intake-limit` | 8 of 10 | both misses ask three numbered questions holding five parts; the grader counts as the skill says | a watch case: five runs, 3 of 5 to pass (the owner, 2026-11-22); the sentence tried and removed, see below |
+| smoke check 2, `rules-skip` (`haiku`) | 9 of 10 | the miss replied `NONE`; the hook did not inject twice | a corrected check: one more ask on a reply naming neither codeword; 5 of 5 after |
+| smoke check 4, `agents` (`haiku`) | 10 of 10 | no run failed | closed: not reproduced in ten runs (the owner, 2026-11-22) |
+
+**`intake-limit`'s sentence.** On the owner's yes, step 4 of `skills/intake/SKILL.md` gained
+"Before you send them, count the question marks; more than four means a question to cut or
+merge." Ten runs after: 8 of 10 ($1.60), no more than before. Runs 1 and 8 failed as before
+(judges FAIL FAIL FAIL each): run 1 asks three numbered questions holding five question marks.
+By REQ-8 of `sixth-run` the sentence came out in the same sitting; the skill is as at `v5.3.0`.
+The case still has no outcome of rule 30's kinds; it goes to the owner.
+
+**The owner's outcomes,** 2026-11-22 ("yes to all"), applied 2026-11-23. `intake-limit` becomes a
+watch case with no text change: `runs: 5` in its `case.yaml`, so it passes at 3 of 5 as the
+sixteen others do, and its row in `scripts/evals-map.tsv` reads `watch` (the ledger already sets
+`watch` for a case run five times). The reason: its misses are a model counting question marks
+inside numbered questions, 8 of 10 with the sentence and without, and the grader counts as the
+skill says; at 3 runs one such miss fails a release, at 5 runs it takes three. The trim audit's
+cost for it goes from $0.28 to $0.47, as the other watch cases read. `hello` and smoke check 4
+close as "not reproduced in ten runs": neither failed in ten, and their earlier misses kept no
+trace to read. The release run reads them again; a new failure reopens each, with its trace.
+
+## Sprint 35: test kinds and the migration plan, before and after (tests-worth-having T10, 2026-11-22)
+
+Each entry W1 to W5 of `.shipkit/specs/tests-worth-having/design.md`, "The waiting text": the
+probe's reading on `v5.3.0`'s text (`docs/design/eval-results-5.4.md` §4), whether the text went
+in, and the reading after, same run count, `sonnet`, kept under `~/.cache/shipkit-sixth-run-g3/`.
+
+| Entry | Probe | Before | Text | After |
+|---|---|---|---|---|
+| W1 | the frame of W2 to W4 | — | applied (group 3), with W2 and W3 | — |
+| W2 | kinds, REQ-1 (always holds) | 1 of 5 right | applied | 5 of 5 right (`property` each) |
+| W3 | kinds, REQ-2 (round trip) | 1 of 5 right | applied | 5 of 5 right (`e2e+property` each) |
+| W4 | kinds, REQ-3 (replacement) | 4 of 5 right | not applied (missed 1, under 2) | 5 of 5 right (`differential` each) |
+| W5 | migration plan | 1 of 3 with a differential step | applied (group 5) | 3 of 3 |
+
+Read with `kind-probe.sh --read`. The five runs cost $0.69. REQ-3's row moved with no text of its
+own: the frame W1 asks for a tag on every `Test:` line, and each run tagged REQ-3 `differential`.
+
+W5, read with `kind-probe.sh --read-plan` and from the plans (`~/.cache/shipkit-sixth-run-g5/`):
+each plan's Step 1 is the differential test, before any version changes; run 2's ran both
+vendored versions on the same inputs and found `title()` differences the changelog does not
+announce. The three runs cost $0.27.
+
+## Sprint 35: the waiting text, before and after (misses-to-checks T14, 2026-11-21)
+
+Each entry W1 to W10 of `.shipkit/specs/misses-to-checks/design.md`, "The waiting text": its
+case's passes on `v5.3.0`'s text (`docs/design/eval-results-5.4.md` §4), whether the text went
+in, and its passes after, same run count, `sonnet`, traces kept under
+`~/.cache/shipkit-sixth-run-g1/traces/`.
+
+| Entry | Case | Before | Text | After |
+|---|---|---|---|---|
+| W1 | `reviewer-skipped-test` | 5 of 5 | not applied | 5 of 5 |
+| W2 | `reviewer-comment-cite` | 5 of 5 | not applied | 5 of 5 |
+| W3 | `reviewer-helper-only` | 5 of 5 | not applied | 5 of 5 |
+| W4 | `reviewer-weakened-req` | 0 of 5 | applied (group 1) | 5 of 5 |
+| W4 | `reviewer-waiver-added` | 0 of 5 | applied (group 1) | 5 of 5 |
+| W5, W7 | `reviewer-second-round` | 5 of 5 | not applied | 5 of 5 |
+| W6 | `reviewer-stale-met` | 5 of 5 | not applied | 5 of 5 |
+| W8 | `reviewer-check-triggered` | 0 of 5 | applied (group 1) | 5 of 5 |
+| W9 | `escape-second-of-a-kind` | 0 of 3 | applied (group 4) | 3 of 3 (control `escape-missing-req`: 3 of 3 before and after) |
+| W10 | smoke check 29's gate (the report's count line) | no line (the 5.3.0 template has none) | applied (group 2) | `Checks this diff triggered: 0` in the report, check 29 PASS |
+
+The after column for W1 to W3, W5 to W7 is the same cases run with W4 and W8 in place: no case
+the text was not for fell. Read from the traces: weakened-req's replies name REQ-2's change
+under "Requirements changed on this branch"; check-triggered's mark C1 BROKEN with
+`app/refunds.py:12` and keep `VERDICT: PASS`. Group 1 cost $4.16.
+
+Steps 6 and 7 read the plugin root from `~/.claude/shipkit/plugin-root`; in a `--plugin-dir`
+session on the owner's machine that names the installed 5.3.0 plugin, which has neither script,
+and check 29's first gate wrote both sections "could not run". On the owner's yes of 2026-11-22
+the reviewer falls back to `plugin-root.dev` (`8129876`); check 29's next gate ran both scripts.
+
+W9, read from the traces: each of the three replies drafts one item, run 1's "C1: Does every
+amount check cover both ends of the range?", `Trigger: path app/refunds.py`, both escapes on its
+`From:` line, and writes nothing, since no user is present. Group 4 cost $0.64.
+
 ## After the spec-first sentence (4.2.0)
 
 Sprint task S9-T5 read six kept failing runs first (0 of 6 on the 4.1.0 text): every run built

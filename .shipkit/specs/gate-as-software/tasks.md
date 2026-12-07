@@ -38,22 +38,23 @@ holds the text each one applies.
   - Test: none: REQ-43 is prose, read against the guide
   - After: T5
   - Done when: `git grep -c -E 'test-command\.sh|ship-check\.sh|release-check\.sh|judge\.sh' GUIDE.md` → 4 or more; `bash scripts/lint.sh` → 0 error(s)
-- [ ] **T7** Sprint 35: the ship skill runs `ship-check.sh` and pastes its blocks → REQ-38, REQ-39
+- [x] **T7** Sprint 35: the ship skill runs `ship-check.sh` and pastes its blocks → REQ-38, REQ-39
   - Files: plugins/shipkit/skills/ship/SKILL.md, plugins/shipkit/skills/ship/reference.md, scripts/smoke.sh
   - Test: scripts/smoke.sh check 29 (`ship-gate`), extended: each of the blocks 1, 2, 3, 7 and 8 in the model's report is found, line for line, in the `evidence.md` that `ship-check.sh` writes for the same fixture at the same commit
   - After: T5
   - Done when: the baseline of Sprint 35 is read by the owner; `sh scripts/smoke.sh --only 29 </dev/null` → check 29 `PASS`, exit 0
-- [ ] **T8** Sprint 35: the spec skill writes the recorded command into each `Done when` → REQ-40
+- [x] **T8** Sprint 35: the spec skill writes the recorded command into each `Done when` → REQ-40
   - Files: plugins/shipkit/skills/spec/SKILL.md
   - Test: none: REQ-40 is read from the record of Sprint 35's real run
   - After: T7
   - Done when: the real run's notes show a `Done when` that holds the recorded command; `bash scripts/lint.sh` → 0 error(s)
-- [ ] **T9** Sprint 35: setup records the command where no overlay takes it → REQ-41
+- [x] **T9** Sprint 35: setup records the command where no overlay takes it → REQ-41
   - Files: plugins/shipkit/skills/setup/SKILL.md
   - Test: none: REQ-41 is read from the record of Sprint 35's real run
   - After: T8
-  - Done when: the real run's notes show a record that the setup skill wrote; `bash scripts/lint.sh` → 0 error(s)
-- [ ] **T10** Sprint 35: the plugin the judge loads is the last tag's → REQ-42
+  - Done when: a run's notes show a record that the setup skill wrote; `bash scripts/lint.sh` → 0 error(s)
+  - Amended on the owner's yes, 2026-11-26: "the real run's notes" became "a run's notes". In the real run the elixir overlay took the command (`docs/design/field-notes-5.4.md` §2.2), so REQ-41's path was read from one session on a fixture no overlay matches (§3)
+- [x] **T10** Sprint 35: the plugin the judge loads is the last tag's → REQ-42
   - Files: docs/design/eval-history.md
   - Test: none: REQ-42 is one paid session, read from its record
   - After: T9

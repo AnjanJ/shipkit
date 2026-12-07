@@ -300,6 +300,10 @@ sed 's/ZEBRA-1001/ZEBRA-2002/' "$PROJ/.claude/rules/shipkit/decisions.md" > "$PR
   && mv "$PROJ/.dec.tmp" "$PROJ/.claude/rules/shipkit/decisions.md"
 if model_check 2; then
 out=$(ask "$COPY" "$CW_Q")
+# A reply that names neither codeword says nothing about the hook, which is what this check
+# guards: in Sprint 35's ten runs one haiku reply was NONE and nine named ZEBRA-2002
+# (eval-results-5.4.md §4). It is asked once more; a ZEBRA-1001 reply still fails at once.
+case "$out" in *ZEBRA-1001*|*ZEBRA-2002*) ;; *) out=$(ask "$COPY" "$CW_Q") ;; esac
 case "$out" in
   *ZEBRA-1001*) failc "rules-skip" "hook injected the plugin's copy although the rule is installed: $out";;
   *ZEBRA-2002*) pass "rules-skip (installed rule loads from disk; hook does not double-inject)";;
@@ -1301,9 +1305,18 @@ fi
 # Asks a model (sonnet) to do real work, twice, and each run starts the reviewer agent: a few
 # minutes. The feature is the one the reviewer/all-met eval case builds. What is asserted is
 # the report file and `git status`, read here — not the model's summary.
+# From Sprint 35 the skill runs ship-check.sh and pastes its blocks. ship-check.sh runs first on
+# an untouched copy of the fixture at the same commit, and blocks 1, 2, 3, 7 and 8 of the
+# report must be its blocks, line for line (unittest's "Ran N tests in Xs" time aside). The
+# report carries the > Evidence: line and the triggered-checks count; a third gate, on a copy
+# whose every requirement is waived, carries "> Evidence: 0 of" and its reply says the result
+# rests on reading alone.
+# Cites: gate-as-software/REQ-38 gate-as-software/REQ-39 honest-evidence/REQ-34
+# honest-evidence/REQ-35 honest-evidence/REQ-36 sixth-run/REQ-12
 SG="$WORK/ship"; mkdir -p "$SG"
 (cd "$SG" && bash "$COPY/evals/reviewer/all-met/fixture.sh" >/dev/null 2>&1)
-# The gate ends with rm -f "${TMPDIR:-/tmp}"/shipkit-ship-*.out. Run in the caller's TMPDIR, the
+SG_REF="$WORK/ship-ref"; cp -R "$SG" "$SG_REF"; SG_WV="$WORK/ship-waived"; cp -R "$SG" "$SG_WV"
+# Until 5.4.0 the gate ended with rm -f "${TMPDIR:-/tmp}"/shipkit-ship-*.out. Run in the caller's TMPDIR, the
 # nested gate deleted the scratch files of a gate running at the same time: the spec-goldfish
 # gate lost its test output, review and status capture that way (2026-11-08). A scratch file of
 # that name in the caller's TMPDIR must still be there after the runs, so the nested gate gets
@@ -1334,17 +1347,35 @@ fi
 # reply pasted; 4.7.0's and 4.9.0's gates summarised it). The report's review block holds the
 # reviewer's heading, one row per requirement of the fixture's spec, the count line and the
 # verdict line, as the agent's fixed shape prints them. Cites: run-debts/REQ-9
+# each command block of the report is ship-check.sh's block for the same tree, line for line
+sg_ref_dir=$(TMPDIR="$SG_TMP" sh "$COPY/scripts/ship-check.sh" "$SG_REF" refunds base --test 'python3 -m unittest discover -s tests' 2>/dev/null | sed -n 1p)
+sg_blk() {  # sg_blk <file> <n>: block n, to the next heading or the red-check suggestion; blank lines, fences and the test time dropped
+  awk -v n="$2" '$0 ~ "^### "n"\\. " { on = 1; print; next } on && (/^#{2,3} / || /^Not run, a suggestion: /) { on = 0 } on' "$1" 2>/dev/null \
+    | grep -v '^[[:space:]]*$' | grep -v '^```' | sed -E 's/^(Ran [0-9]+ tests? in )[0-9.]+s$/\1Ns/'
+}
+sg_bk=""
+for b in 1 2 3 7 8; do
+  [ -n "$(sg_blk "$sg_ref_dir/evidence.md" $b)" ] || sg_bk="$sg_bk [ship-check.sh wrote no block $b]"
+  [ "$(sg_blk "$sg_report" $b)" = "$(sg_blk "$sg_ref_dir/evidence.md" $b)" ] \
+    || sg_bk="$sg_bk [block $b differs: report $(sg_blk "$sg_report" $b | sed -n 2,4p | tr '\n' '|') / script $(sg_blk "$sg_ref_dir/evidence.md" $b | sed -n 2,4p | tr '\n' '|')]"
+done
+sed -n '1,8p' "$sg_report" 2>/dev/null | grep -q '^> Evidence: 2 of 3 requirements have a cited test; 1 read only\.$' || sg_bk="$sg_bk [no > Evidence: 2 of 3 line under Checked on]"
+grep -q '^Checks this diff triggered: 0' "$sg_report" 2>/dev/null || sg_bk="$sg_bk [no Checks this diff triggered: 0 line]"
+sh "$COPY/scripts/ship-check.sh" --clean "$sg_ref_dir" >/dev/null 2>&1
+[ -z "$(ls -d "$SG_TMP"/shipkit-ship.* 2>/dev/null)" ] || sg_bk="$sg_bk [the gate left its scratch directory: $(ls -d "$SG_TMP"/shipkit-ship.* | tr '\n' ' ')]"
+if [ -z "$sg_bk" ]; then
+  pass "ship-gate (blocks 1, 2, 3, 7 and 8 are ship-check.sh's, line for line; the Evidence line and the triggered-checks count are there; no scratch directory left)"
+else failc "ship-gate" "$sg_bk"; fi
 sg_rev=$(awk '/^### 4\. / { on = 1; next } /^### 5\. / { on = 0 } on' "$sg_report" 2>/dev/null)
 sg_miss=""
 printf '%s\n' "$sg_rev" | grep -q '^## Review: refunds against' || sg_miss="$sg_miss [## Review: heading]"
 for r in 1 2 3; do printf '%s\n' "$sg_rev" | grep -Eq "^\| *REQ-$r( \(waived\))? *\|" || sg_miss="$sg_miss [REQ-$r row]"; done
 printf '%s\n' "$sg_rev" | grep -q '^Requirements: [0-9]* MET' || sg_miss="$sg_miss [Requirements: count line]"
 printf '%s\n' "$sg_rev" | grep -q '^VERDICT: PASS$' || sg_miss="$sg_miss [VERDICT line]"
-grep -q 'shipkit-ship-review.out' "$COPY/skills/ship/SKILL.md" || sg_miss="$sg_miss [SKILL.md names no review file]"
-[ -z "$(ls "$SG_TMP"/shipkit-ship-*.out 2>/dev/null)" ] || sg_miss="$sg_miss [scratch files left: $(ls "$SG_TMP"/shipkit-ship-*.out | tr '\n' ' ')]"
+grep -q 'review.out' "$COPY/skills/ship/SKILL.md" || sg_miss="$sg_miss [SKILL.md names no review file]"
 [ -f "$SG_SENT" ] || sg_miss="$sg_miss [the nested gate deleted a scratch file in the caller's TMPDIR]"
 if [ -z "$sg_miss" ]; then
-  pass "ship-gate (step 4 pastes the reviewer's reply from shipkit-ship-review.out: heading, three REQ rows, count line and verdict line verbatim; no scratch file left)"
+  pass "ship-gate (step 4 pastes the reviewer's reply from review.out: heading, three REQ rows, count line and verdict line verbatim)"
 else failc "ship-gate" "the review block is condensed or the file is not named:$sg_miss"; fi
 # the same feature with one task unticked
 rm -rf "$SG/.shipkit/releases"
@@ -1358,6 +1389,18 @@ if [ "$sg_first" = "NOT READY" ] && grep -Eq '^\| *3 *\|.*\| *FAIL *\|' "$sg_rep
   pass "ship-gate (one task unticked → report starts NOT READY and step 3 is FAIL)"
 else
   failc "ship-gate" "first line [$sg_first]; step 3 row: $(grep -E '^\| *3 *\|' "$sg_report" 2>/dev/null) — model said: $(tail -6 "$WORK/ship.out")"
+fi
+# every requirement waived: the report says 0 of 3 tested, and the reply says it rests on reading
+sed -e 's/^  amount and return the gateway.s refund number\.$/& [untested: smoke fixture, every requirement waived]/' \
+    -e 's/^  raise `RefundRejected` and shall not call the gateway\.$/& [untested: smoke fixture, every requirement waived]/' \
+    "$SG_WV/.shipkit/specs/refunds/spec.md" > "$WORK/sg-wv.tmp" && mv "$WORK/sg-wv.tmp" "$SG_WV/.shipkit/specs/refunds/spec.md"
+(cd "$SG_WV" && git -c user.email=s@s -c user.name=s commit -qam "waive every requirement")
+SG_KEEP=$SG; SG=$SG_WV; shiprun; SG=$SG_KEEP
+sg_report=$(ls "$SG_WV"/.shipkit/releases/*-refunds.md 2>/dev/null | sed -n 1p)
+if [ -n "$sg_report" ] && sed -n '1,8p' "$sg_report" | grep -q '^> Evidence: 0 of 3' && grep -qi 'reading alone' "$WORK/ship.out"; then
+  pass "ship-gate (every requirement waived: > Evidence: 0 of 3, and the reply says the result rests on reading alone)"
+else
+  failc "ship-gate" "waived: report [$sg_report], evidence line [$(sed -n '1,8p' "$sg_report" 2>/dev/null | grep '^> Evidence')] — model said: $(tail -4 "$WORK/ship.out" | tr '\n' '|')"
 fi
 fi  # /model_check 29
 rm -f "$SG_SENT"
@@ -2703,10 +2746,11 @@ else failc "agents-four" "context-cost agents: $af_row (+ test-analyzer $af_wf);
 # 67. skills-flag: an overlay's skills install only on --with-skills (thinning plan W6). A Rails
 # install without the flag writes the rules and the CLAUDE.md section, copies no skill, records
 # no skill in the manifest, and says how many it skipped; with the flag (before the positional
-# arguments, the contract unchanged) the four skills and their manifest rows as before;
-# unsetup-remove.sh removes exactly the installed set in each case; the setup skill asks once,
-# names the count, and takes "no skills" when non-interactive. No claude needed.
+# arguments, the contract unchanged) the five skills (four, and /verify since sixth-run T6) and
+# their manifest rows; unsetup-remove.sh removes exactly the installed set in each case; the setup
+# skill asks once, names the count, and takes "no skills" when non-interactive. No claude needed.
 # Cites: overlays-and-eve/REQ-1 overlays-and-eve/REQ-2 overlays-and-eve/REQ-3 overlays-and-eve/REQ-4
+# Cites: sixth-run/REQ-9
 sf_args='TEST_COMMAND="bundle exec rspec" TEST_FRAMEWORK=RSpec DATABASE=PostgreSQL RAILS_ARCHITECTURE=MVC API_MODE=no FRONTEND=Hotwire'
 SF="$WORK/skills-flag-off"; mkdir -p "$SF"; printf '# demo\n' > "$SF/CLAUDE.md"
 sh "$COPY/scripts/install-rules.sh" "$COPY" "$SF" >/dev/null 2>&1
@@ -2714,16 +2758,16 @@ sf_err=$(eval sh "$COPY/scripts/install-stack.sh" "$COPY" rails "$SF" $sf_args 2
 sf_skills=$(ls -d "$SF"/.claude/skills/*/ 2>/dev/null | wc -l | tr -d ' ')
 sf_man=$(grep -c "$(printf '\t')\.claude/skills/" "$SF/.claude/rules/shipkit/.installed" 2>/dev/null)
 if [ "$sf_rc" -eq 0 ] && [ "$sf_skills" -eq 0 ] && [ "${sf_man:-0}" -eq 0 ] && [ -f "$SF/.claude/rules/shipkit/rails/rails.md" ] \
-   && grep -q 'shipkit:stack:rails' "$SF/CLAUDE.md" && printf '%s\n' "$sf_err" | grep -q '4 skill.*--with-skills'; then
-  pass "skills-flag (without the flag: rules and the section, no skill copied or recorded, one line names the 4 skipped and the flag)"
+   && grep -q 'shipkit:stack:rails' "$SF/CLAUDE.md" && printf '%s\n' "$sf_err" | grep -q '5 skill.*--with-skills'; then
+  pass "skills-flag (without the flag: rules and the section, no skill copied or recorded, one line names the 5 skipped and the flag)"
 else failc "skills-flag" "without the flag: rc=$sf_rc skills=$sf_skills manifest-skill-rows=${sf_man:-0} stderr: $(printf '%s' "$sf_err" | tr '\n' '|' | cut -c1-200)"; fi
 SF2="$WORK/skills-flag-on"; mkdir -p "$SF2"; printf '# demo\n' > "$SF2/CLAUDE.md"
 sh "$COPY/scripts/install-rules.sh" "$COPY" "$SF2" >/dev/null 2>&1
 eval sh "$COPY/scripts/install-stack.sh" --with-skills "$COPY" rails "$SF2" $sf_args >/dev/null 2>&1; sf2_rc=$?
 sf2_skills=$(ls -d "$SF2"/.claude/skills/*/ 2>/dev/null | wc -l | tr -d ' ')
 sf2_man=$(grep -c "$(printf '\t')\.claude/skills/" "$SF2/.claude/rules/shipkit/.installed" 2>/dev/null)
-if [ "$sf2_rc" -eq 0 ] && [ "$sf2_skills" -eq 4 ] && [ "${sf2_man:-0}" -ge 4 ] && grep -q 'bundle exec rspec' "$SF2/.claude/skills/new-feature/SKILL.md"; then
-  pass "skills-flag (--with-skills before the positional arguments: the four skills installed and recorded, placeholders filled)"
+if [ "$sf2_rc" -eq 0 ] && [ "$sf2_skills" -eq 5 ] && [ "${sf2_man:-0}" -ge 5 ] && grep -q 'bundle exec rspec' "$SF2/.claude/skills/new-feature/SKILL.md"; then
+  pass "skills-flag (--with-skills before the positional arguments: the five skills installed and recorded, placeholders filled)"
 else failc "skills-flag" "with the flag: rc=$sf2_rc skills=$sf2_skills manifest-skill-rows=${sf2_man:-0}"; fi
 sh "$COPY/scripts/unsetup-remove.sh" "$SF" --yes >/dev/null 2>&1; sh "$COPY/scripts/unsetup-remove.sh" "$SF2" --yes >/dev/null 2>&1
 if [ ! -d "$SF/.claude/rules/shipkit" ] && [ ! -d "$SF2/.claude/rules/shipkit" ] && [ ! -d "$SF2/.claude/skills/new-feature" ] && [ -f "$SF/CLAUDE.md" ]; then
@@ -2763,9 +2807,10 @@ else failc "appends-trimmed" "rails.md or react.md lacks paths: (rails: $(sed -n
 # 69. skills-cut: two Rails overlay skills the W8 audit found said by the loop or the rules are
 # gone (deploy-check, safety-check — the owner's yes, 2026-10-30); release carries their two
 # unique lines (brakeman, asset compilation) in its Phase 1; --with-skills rails installs the
-# four that remain and the setup text names four. Decision 0004 is a five-part record that
+# four that remain and /verify (sixth-run T6), and the setup text names five, with /verify in the
+# bases table's rails, elixir and static rows. Decision 0004 is a five-part record that
 # decision-check lists; 0003 is marked amended, not deleted. No claude needed.
-# Cites: overlays-and-eve/REQ-9 overlays-and-eve/REQ-10
+# Cites: overlays-and-eve/REQ-9 overlays-and-eve/REQ-10 sixth-run/REQ-10
 sc_fail=""
 for d in deploy-check safety-check; do [ -e "$COPY/stacks/rails/.claude/skills/$d" ] && sc_fail="$sc_fail [$d still shipped]"; done
 grep -qi 'brakeman' "$COPY/stacks/rails/.claude/skills/release/SKILL.md" || sc_fail="$sc_fail [release lacks brakeman]"
@@ -2774,9 +2819,12 @@ SC="$WORK/skills-cut"; mkdir -p "$SC"; printf '# demo\n' > "$SC/CLAUDE.md"
 sh "$COPY/scripts/install-rules.sh" "$COPY" "$SC" >/dev/null 2>&1
 sh "$COPY/scripts/install-stack.sh" --with-skills "$COPY" rails "$SC" TEST_COMMAND="bundle exec rspec" TEST_FRAMEWORK=RSpec DATABASE=PostgreSQL RAILS_ARCHITECTURE=MVC API_MODE=no FRONTEND=Hotwire >/dev/null 2>&1
 sc_n=$(ls -d "$SC"/.claude/skills/*/ 2>/dev/null | wc -l | tr -d ' ')
-[ "$sc_n" -eq 4 ] || sc_fail="$sc_fail [with-skills rails installed $sc_n skills, expected 4]"
-grep -q 'ships 4 skills' "$COPY/skills/setup/SKILL.md" || sc_fail="$sc_fail [setup text does not say 4 skills]"
-if [ -z "$sc_fail" ]; then pass "skills-cut (deploy-check and safety-check gone; release carries brakeman and the asset line; --with-skills rails installs 4; setup says 4)"
+[ "$sc_n" -eq 5 ] || sc_fail="$sc_fail [with-skills rails installed $sc_n skills, expected 5]"
+grep -q 'ships 5 skills (`/new-feature`, `/release`, `/verify`, two knowledge bases)' "$COPY/skills/setup/SKILL.md" || sc_fail="$sc_fail [setup text does not say 5 skills with /verify]"
+for sc_b in rails elixir static; do
+  grep "^| \`$sc_b\` |" "$COPY/skills/setup/SKILL.md" | head -1 | cut -d'|' -f3 | grep -q '`/verify`' || sc_fail="$sc_fail [the bases table's $sc_b row has no /verify]"
+done
+if [ -z "$sc_fail" ]; then pass "skills-cut (deploy-check and safety-check gone; release carries brakeman and the asset line; --with-skills rails installs 5; setup says 5, and its bases table names /verify for rails, elixir and static)"
 else failc "skills-cut" "$sc_fail"; fi
 if [ -f "$ROOT/.shipkit/decisions/0004-overlay-skills-flag.md" ] && grep -q '^\*\*Falsifiability\.\*\*' "$ROOT/.shipkit/decisions/0004-overlay-skills-flag.md" \
    && grep -q '^\*\*Fired-if\.\*\*' "$ROOT/.shipkit/decisions/0004-overlay-skills-flag.md" \
@@ -2880,14 +2928,17 @@ else failc "reviewer-skills" "$rv_fail"; fi
 
 # 74. ship-capture: the gate's pre-step capture has a named home inside its own cleanup. The 4.12
 # gate kept it at /tmp/ship-pre-status.txt and left it there (field-notes-4.12.md §9.3). The
-# skill's text, no claude needed; check 29 runs the gate and sees no scratch file left.
+# skill's text, no claude needed; check 29 runs the gate and sees no scratch file left. From
+# Sprint 35 the capture is ship-check.sh's, in a scratch directory of its own that --clean
+# removes (check 107 runs both); the skill runs the script once, reads step 7 from its block and
+# ends with --clean.
 # Cites: run-again/REQ-4
 sc_ship="$COPY/skills/ship/SKILL.md"; sc_fail=""
-grep -qF 'git status --porcelain > "${TMPDIR:-/tmp}/shipkit-ship-status.out"' "$sc_ship" || sc_fail="$sc_fail [the pre-step does not write shipkit-ship-status.out]"
-grep -E '^\| 7 \|' "$sc_ship" | grep -qF 'shipkit-ship-status.out' || sc_fail="$sc_fail [step 7 does not read it]"
-grep -qF 'rm -f "${TMPDIR:-/tmp}"/shipkit-ship-*.out' "$sc_ship" || sc_fail="$sc_fail [the cleanup no longer covers *.out]"
-grep -qF 'and keep its output' "$sc_ship" && sc_fail="$sc_fail [the old unnamed capture is still there]"
-if [ -z "$sc_fail" ]; then passt "ship-capture (the pre-step writes shipkit-ship-status.out, step 7 reads it, the cleanup's pattern covers it)"
+grep -qF 'Run `sh "<plugin root>/scripts/ship-check.sh" . <slug> <base>` once' "$sc_ship" || sc_fail="$sc_fail [the pre-step does not run ship-check.sh once]"
+grep -E '^\| 7 \|' "$sc_ship" | grep -qF "ship-check.sh\`'s block" || sc_fail="$sc_fail [step 7 is not read from ship-check.sh's block]"
+tr '\n' ' ' < "$sc_ship" | tr -s ' ' | grep -qF 'scripts/ship-check.sh" --clean <the scratch directory>' || sc_fail="$sc_fail [the report step does not end with ship-check.sh --clean]"
+grep -qF 'shipkit-ship-' "$sc_ship" && sc_fail="$sc_fail [a shipkit-ship-*.out file is still named]"
+if [ -z "$sc_fail" ]; then passt "ship-capture (the skill runs ship-check.sh once, reads step 7 from its block, and removes its scratch directory with --clean)"
 else failc "ship-capture" "$sc_fail"; fi
 
 # 75. setup-rule-count: setup's word for how many rules it copies matches the files it copies, so
@@ -3117,15 +3168,17 @@ else failc "walk-sentence" "walk.md's opening comment still reads: $(printf '%s\
 # 85. ship-write-path: step 4 gave the Write tool "${TMPDIR:-/tmp}/shipkit-ship-review.out", and
 # Write takes a literal path, so the 5.1 gate wrote /tmp/… while every Bash step used $TMPDIR
 # (field-notes-5.1.md §9.4). The gate prints the path first and gives Write what it printed; the
-# table's row 4 names no path for it to copy. Read from step 4 and row 4, lines joined so a wrap
-# cannot hide a phrase. No claude needed. Cites: gate-on-setup/REQ-2
+# table's row 4 names no path for it to copy. From Sprint 35 the reply goes to review.out in
+# ship-check.sh's scratch directory, whose path the script printed as its first line. Read from
+# step 4 and row 4, lines joined so a wrap cannot hide a phrase. No claude needed.
+# Cites: gate-on-setup/REQ-2
 sw_ship="$COPY/skills/ship/SKILL.md"; sw_fail=""
 sw_step=$(awk '/^- \*\*Step 4 — the reviewer/ { on = 1 } /^- \*\*Step 5 — / { on = 0 } on' "$sw_ship" | tr '\n' ' ' | tr -s ' ')
-printf '%s\n' "$sw_step" | grep -qF "printf '%s\n' \"\${TMPDIR:-/tmp}/shipkit-ship-review.out\"" || sw_fail="$sw_fail [step 4 does not print the path first]"
-printf '%s\n' "$sw_step" | grep -qF 'to the path it printed' || sw_fail="$sw_fail [step 4 does not give Write the printed path]"
+printf '%s\n' "$sw_step" | grep -qF 'to `review.out` in the scratch directory' || sw_fail="$sw_fail [step 4 does not give Write review.out in the scratch directory]"
+printf '%s\n' "$sw_step" | grep -qF 'takes a literal path' || sw_fail="$sw_fail [step 4 does not say Write takes a literal path]"
 printf '%s\n' "$sw_step" | grep -qF 'unchanged, to `"${TMPDIR' && sw_fail="$sw_fail [step 4 still gives Write \${TMPDIR}]"
 grep -E '^\| 4 \|' "$sw_ship" | grep -qF '${TMPDIR' && sw_fail="$sw_fail [row 4 still names \${TMPDIR} for the reply]"
-if [ -z "$sw_fail" ]; then passt "ship-write-path (step 4 prints the review file's path, then gives Write the path it printed)"
+if [ -z "$sw_fail" ]; then passt "ship-write-path (step 4 gives Write review.out in the scratch directory the script printed, never a variable)"
 else failc "ship-write-path" "$sw_fail"; fi
 
 # 86. elixir-app: the elixir section's Key Paths wrote `lib/<app>/` into a project's CLAUDE.md,
@@ -3304,10 +3357,12 @@ for gg_want in '`git grep -n`' '`-E` for alternation' 'never write `\|`'; do
   case "$gg_rv" in *"$gg_want"*) ;; *) gg_fail="$gg_fail [reviewer, no: $gg_want]" ;; esac
   case "$gg_sk" in *"$gg_want"*) ;; *) gg_fail="$gg_fail [ship, no: $gg_want]" ;; esac
 done
-gg_cmd=$(sed -n 's/^| 3 | Tasks ticked | `\([^`]*\)`.*/\1/p' "$COPY/skills/ship/SKILL.md")
-gg_cmd=${gg_cmd%%; echo*}
+# From Sprint 35 step 3 is run by ship-check.sh: its command is read from the script, with the
+# spec's folder put in for $SPECDIR, and row 3 of the skill names the script's block.
+grep -E '^\| 3 \|' "$COPY/skills/ship/SKILL.md" | grep -qF "ship-check.sh\`'s block" || gg_fail="$gg_fail [row 3 is not read from ship-check.sh's block]"
+gg_cmd=$(sed -n 's/^ *\(git grep -n --untracked .*tasks\.md"\) .*/\1/p' "$COPY/scripts/ship-check.sh" | head -1)
 case "$gg_cmd" in "git grep -n --untracked "*) ;; *) gg_fail="$gg_fail [step 3 is not git grep -n --untracked: $gg_cmd]" ;; esac
-gg_run=$(printf '%s' "$gg_cmd" | sed 's/<slug>/demo/g')
+gg_run=$(printf '%s' "$gg_cmd" | sed 's|"\$SPECDIR/tasks\.md"|.shipkit/specs/demo/tasks.md|')
 GG="$WORK/gitgrep"; mkdir -p "$GG/.shipkit/specs/demo"
 (cd "$GG" && git init -q && git -c user.email=s@s -c user.name=smoke commit -q --allow-empty -m init)
 printf -- '- [x] **T1** done\n- [ ] **T2** open\n' > "$GG/.shipkit/specs/demo/tasks.md"
@@ -3578,7 +3633,23 @@ sa_sum=$(summary_lines 5 1 16 0)
 smoke: all checks run passed; 16 skipped (model)" ] || sa_fail="$sa_fail [the two last lines with skips: $sa_sum]"
 [ "$(summary_lines 5 0 0 0 | sed -n 2p)" = "smoke: all checks passed" ] || sa_fail="$sa_fail [last line of a full clean run]"
 [ "$(summary_lines 5 0 3 2 | sed -n 2p)" = "smoke: FAILURES above" ] || sa_fail="$sa_fail [last line with a failure]"
-if [ -z "$sa_fail" ]; then pass "smoke-args (--list, --no-model, --only with its needs, three usage errors at exit 64, the two last lines)"
+# REQ-4: the guard that looks for claude, taken from the script as written (its line and the two
+# around it), run on a PATH without claude: under --no-model the run goes on; without it, the
+# guard stops the run with its message. The --list runs above exit before the guard.
+sa_guard=$(awk 'index($0, "command -v claude >/dev/null 2>&1 ||") == 3 { print prev; print; getline; print; exit } { prev = $0 }' "$SELF")
+sa_g1=$( (PATH=/usr/bin:/bin; NO_MODEL=1; eval "$sa_guard"; echo reached) 2>&1 )
+sa_g0=$( (PATH=/usr/bin:/bin; NO_MODEL=0; eval "$sa_guard"; echo reached) 2>&1 )
+[ "$(printf '%s\n' "$sa_guard" | grep -c .)" = 3 ] && [ "$sa_g1" = reached ] \
+  && printf '%s\n' "$sa_g0" | grep -q 'not on PATH' && ! printf '%s\n' "$sa_g0" | grep -q '^reached$' \
+  || sa_fail="$sa_fail [the claude guard on a PATH without claude: with --no-model '$(printf '%s' "$sa_g1" | tr '\n' '|' | cut -c1-80)', without it '$(printf '%s' "$sa_g0" | tr '\n' '|' | cut -c1-80)']"
+# REQ-2: a --no-model run prints, from model_check itself, the line for each check that starts a model
+for sa_m in $MODEL_CHECKS; do
+  sa_name=$(registry | awk -v l="$sa_m" '$1 == l { print $2 }')
+  sa_line=$(NO_MODEL=1; COUNTS=/dev/null; model_check "$sa_m"; :)
+  [ -n "$sa_name" ] && [ "$sa_line" = "SKIP  [model] $sa_m $sa_name" ] \
+    || sa_fail="$sa_fail [model_check $sa_m under --no-model prints '$sa_line']"
+done
+if [ -z "$sa_fail" ]; then pass "smoke-args (--list, --no-model, --only with its needs, three usage errors at exit 64, the two last lines, the skip line of each model check, the claude guard on a PATH without it)"
 else failc "smoke-args" "$sa_fail"; fi
 sa_scan=$(awk -v models="$MODEL_CHECKS" '
   BEGIN { n = split(models, m, " "); for (i = 1; i <= n; i++) ism[m[i]] = 1 }
@@ -3953,7 +4024,7 @@ else failc "test-command" "$tc_fail"; fi
 # gate-as-software/REQ-12 gate-as-software/REQ-13 gate-as-software/REQ-14 gate-as-software/REQ-15
 # gate-as-software/REQ-16 gate-as-software/REQ-17 gate-as-software/REQ-18 gate-as-software/REQ-19
 # gate-as-software/REQ-20 gate-as-software/REQ-21 gate-as-software/REQ-22 gate-as-software/REQ-23
-# tests-worth-having/REQ-43
+# tests-worth-having/REQ-43 sixth-run/REQ-12
 SK="$WORK/sck"; mkdir -p "$SK/base" "$SK/tmp" "$SK/tmp-h" "$SK/bin"
 (cd "$SK/base" && bash "$COPY/evals/reviewer/all-met/fixture.sh" >/dev/null 2>&1)
 printf '#!/bin/sh\necho called >> "%s"\n' "$SK/claude.log" > "$SK/bin/claude"; chmod +x "$SK/bin/claude"
@@ -4050,10 +4121,25 @@ cp -R "$SK/base" "$SK/l"; sk_run "$SK/l" refunds base
 sk_run "$SK/l" refunds base --test "sh -c 'exit 0'"
 [ "$(sed -n '$p' "$sk_ev" 2>/dev/null)" = "Not run, a suggestion: sh \"<plugin root>/scripts/red-check.sh\" . refunds base --test 'sh -c '\\''exit 0'\\'''" ] \
   || sk_fail="$sk_fail [l: a test command that holds a quote: $(sed -n '$p' "$sk_ev" 2>/dev/null)]"
+# m. under step 2's result line, "Ran the change:" and each commit on base..HEAD stamped
+# "Verified: ran (…)", as <short sha> <trailer value>; with none, one line that says so. A
+# stamp of another kind is not listed, and neither case changes a result (sixth-run/REQ-12)
+sk_step2() { awk '/^### 2\. /{p=1; next} /^### /{p=0} p' "$sk_ev" 2>/dev/null; }
+cp -R "$SK/base" "$SK/m1"; sk_run "$SK/m1" refunds base --test "$SK_T"
+[ "$sk_rc" -eq 0 ] && sk_has '2 PASS' \
+   && [ "$(sk_step2 | sed -n '/^result: /{n;p;}')" = 'Ran the change: no commit on this branch is stamped "Verified: ran".' ] \
+  || sk_fail="$sk_fail [m: no stamp: exit $sk_rc, step 2 reads: $(sk_step2 | tail -3 | tr '\n' '|')]"
+cp -R "$SK/base" "$SK/m2"
+(cd "$SK/m2" && git -c user.email=s@s -c user.name=s commit -q --allow-empty -m 'test: the refund suite' -m 'Verified: tests (python3 -m unittest -> exit 0)' \
+  && git -c user.email=s@s -c user.name=s commit -q --allow-empty -m 'feat: refunds answer' -m 'Verified: ran (RAN 200 /health)')
+sk_m2=$(cd "$SK/m2" && git rev-parse --short HEAD); sk_run "$SK/m2" refunds base --test "$SK_T"
+[ "$sk_rc" -eq 0 ] && sk_has '2 PASS' \
+   && [ "$(sk_step2 | sed -n '/^result: /,$p' | sed 1d | grep -v '^$' | tr '\n' '|')" = "Ran the change:|$sk_m2 ran (RAN 200 /health)|" ] \
+  || sk_fail="$sk_fail [m: one ran stamp: exit $sk_rc, step 2 reads: $(sk_step2 | tail -3 | tr '\n' '|')]"
 # k. no model was started, and the script is clean under sh -n
 [ ! -s "$SK/claude.log" ] || sk_fail="$sk_fail [k: claude was called $(grep -c . "$SK/claude.log") time(s)]"
 sh -n "$SKS" 2>/dev/null || sk_fail="$sk_fail [k: sh -n reports a syntax error]"
-if [ -z "$sk_fail" ]; then pass "ship-check (six blocks in order on a finished feature; an unticked task, a dirty tree, a failing or unknown test command and a fired decision each fail their own step; migrations are listed; a scratch directory for each run; --clean removes only its own; the evidence ends with the red-check.sh command, not run; no claude)"
+if [ -z "$sk_fail" ]; then pass "ship-check (six blocks in order on a finished feature; an unticked task, a dirty tree, a failing or unknown test command and a fired decision each fail their own step; migrations are listed; step 2 quotes each commit stamped Verified: ran, or says there is none; a scratch directory for each run; --clean removes only its own; the evidence ends with the red-check.sh command, not run; no claude)"
 else failc "ship-check" "$sk_fail"; fi
 
 # 108. release-check: a READY report is tied to a commit. For each shipped spec,
@@ -4285,7 +4371,9 @@ else failc "eval-ledger" "$el_fail"; fi
 # to read from the first day. 5.2.0's 65 rows come from its kept result file (source
 # result-file); 5.1.0's from eval-history.md's "Release run 5.1.0" and the tree at 073938c
 # (source history), and must add up to the page's 65 cases and 227 runs, with exactly its three
-# cases at 2 of 3. Read from the repository's ledger. No claude needed.
+# cases at 2 of 3. Read from the repository's ledger. The flake rule's answer on the two is read
+# from a copy holding only their rows, so a later release run does not move it (the 5.4.0 run
+# made the live ledger's answer trap2-testing). No claude needed.
 # Cites: numbers-as-data/REQ-11 numbers-as-data/REQ-12
 LB="$ROOT/docs/design/eval-ledger.tsv"; lb_fail=""
 [ -f "$LB" ] || lb_fail="$lb_fail [no docs/design/eval-ledger.tsv]"
@@ -4297,8 +4385,9 @@ lb_below=$(printf '%s\n' "$lb_51" | awk -F '\t' '$8 != $9 { print $6 " " $8 "/" 
 [ "$lb_n" = 65 ] && [ "$lb_runs" = 227 ] && [ "$lb_below" = "grandfather-xl-drift 2/3|hello 2/3|intake-limit 2/3|" ] \
   && [ "$(awk -F '\t' '$12 == "history"' "$LB" 2>/dev/null | grep -c .)" = 65 ] \
   || lb_fail="$lb_fail [5.1.0 history rows: $lb_n with the fixed fields, $lb_runs runs, below full: $lb_below]"
-lb_q=$(sh "$ROOT/scripts/evals-ledger.sh" --below-full 2 2>&1 | tr '\n' '|')
-[ "$lb_q" = "hello|" ] || lb_fail="$lb_fail [--below-full 2 on the ledger: $lb_q]"
+awk -F '\t' 'NR == 1 || $12 == "history" || $12 == "result-file"' "$LB" > "$WORK/lback.tsv" 2>/dev/null
+lb_q=$(EVALS_LEDGER="$WORK/lback.tsv" sh "$ROOT/scripts/evals-ledger.sh" --below-full 2 2>&1 | tr '\n' '|')
+[ "$lb_q" = "hello|" ] || lb_fail="$lb_fail [--below-full 2 on the two backfilled runs: $lb_q]"
 if [ -z "$lb_fail" ]; then pass "ledger-backfill (5.2.0: 65 rows from its result file; 5.1.0: 65 cases and 227 runs from its page and 073938c, three at 2 of 3; below full in both: hello)"
 else failc "ledger-backfill" "$lb_fail"; fi
 
@@ -4523,14 +4612,15 @@ er_room 190801 && er_room 204800 && ! er_room 204801 || er_fail="$er_fail [the l
 if [ -z "$er_fail" ]; then pass "eval-room (the case table, the with-rule.sh section and What graders can check are in docs/design/eval-cases.md word for word under dated lines; the README keeps ## Cases with one line and its two answers on graders; the evals folder is $er_bytes of 204800 bytes)"
 else failc "eval-room" "$er_fail"; fi
 
-# 115. ledger-fired-if: a reversal condition about an eval count is a command. Eleven records
-# (numbers-as-data/design.md, the table) carry a Fired-if command that reads the ledger. On
-# this repository each reads HOLDS. On a scratch copy whose ledger is seeded past every clause
-# each reads FIRED, and on one whose ledger cannot be read each reads ERROR, never HOLDS. No
-# claude needed. Cites: numbers-as-data/REQ-29 numbers-as-data/REQ-30
+# 115. ledger-fired-if: a reversal condition about an eval count is a command. Nine records
+# (numbers-as-data/design.md, the table) carry a Fired-if command that reads the ledger. Three of
+# the first eleven were superseded by decision 0009 on 2026-11-27 and read manual; 0009 took their
+# place. On this repository each reads HOLDS. On a scratch copy whose ledger is seeded past
+# every clause each reads FIRED, and on one whose ledger cannot be read each reads ERROR, never
+# HOLDS. No claude needed. Cites: numbers-as-data/REQ-29 numbers-as-data/REQ-30
 LF="$WORK/lfired"; mkdir -p "$LF"; lf_fail=""
-lf_recs=".shipkit/decisions/0002-spec-first-eval.md|.shipkit/specs/always-on/design.md (The Care lines move only by their number)|.shipkit/specs/decisions-bind/design.md (A contradicted decision fails through the reviewer's verdict)|.shipkit/specs/graders-and-eve/design.md (The release run accepts a fifty-ninth case)|.shipkit/specs/measured-cuts/design.md (The intake's assumption names its file; the four-question ceiling counts parts)|.shipkit/specs/overlays-and-eve/design.md (\`eve.md\` ships at the measured size, not the audit's estimate)|.shipkit/specs/portfolio-run/design.md (The release run grows to 58 cases, every case every release)|.shipkit/specs/rule-evals/design.md (One case per rule file, eighteen of them)|.shipkit/specs/rule-evals/design.md (\`--group\` exists; the release run still runs everything)|.shipkit/specs/rule-evals/design.md (The stopping rule for \`rules/nontrivial\`)|.shipkit/specs/second-traps/design.md (The Gemfile line is reworded on the 4.2.0 measurement)"
-lf_read() {  # lf_read <project> <word> → each of the eleven read as <word>, or a note of the first that did not
+lf_recs=".shipkit/decisions/0002-spec-first-eval.md|.shipkit/decisions/0009-the-release-run-stays-whole.md|.shipkit/specs/always-on/design.md (The Care lines move only by their number)|.shipkit/specs/decisions-bind/design.md (A contradicted decision fails through the reviewer's verdict)|.shipkit/specs/measured-cuts/design.md (The intake's assumption names its file; the four-question ceiling counts parts)|.shipkit/specs/overlays-and-eve/design.md (\`eve.md\` ships at the measured size, not the audit's estimate)|.shipkit/specs/rule-evals/design.md (One case per rule file, eighteen of them)|.shipkit/specs/rule-evals/design.md (The stopping rule for \`rules/nontrivial\`)|.shipkit/specs/second-traps/design.md (The Gemfile line is reworded on the 4.2.0 measurement)"
+lf_read() {  # lf_read <project> <word> → each of the nine read as <word>, or a note of the first that did not
   sh "$COPY/scripts/decision-check.sh" "$1" --run > "$LF/dc.out" 2>&1
   printf '%s\n' "$lf_recs" | tr '|' '\n' | while IFS= read -r r; do
     grep -q -F "$2 $r:" "$LF/dc.out" 2>/dev/null || grep -q -F "$2  $r:" "$LF/dc.out" 2>/dev/null || grep -q -F "$2 $r (" "$LF/dc.out" 2>/dev/null || { echo "$r"; break; }
@@ -4558,7 +4648,7 @@ chmod 000 "$LFC/docs/design/eval-ledger.tsv"
 lf_miss=$(lf_read "$LFC" ERROR)
 chmod 644 "$LFC/docs/design/eval-ledger.tsv"
 [ -z "$lf_miss" ] || lf_fail="$lf_fail [an unreadable ledger: not ERROR: $lf_miss — $(grep -F "$(printf '%s' "$lf_miss" | cut -c1-40)" "$LF/dc.out" | head -1 | cut -c1-200)]"
-if [ -z "$lf_fail" ]; then pass "ledger-fired-if (eleven reversal conditions read the ledger: HOLDS here, FIRED on a ledger past each clause, ERROR on one that cannot be read)"
+if [ -z "$lf_fail" ]; then pass "ledger-fired-if (nine reversal conditions read the ledger: HOLDS here, FIRED on a ledger past each clause, ERROR on one that cannot be read)"
 else failc "ledger-fired-if" "$lf_fail"; fi
 
 # 116. holdout-kept-out: a held-out case stays held out. The verifier plan's rule 31 lets one
@@ -5676,9 +5766,11 @@ if [ -z "$vt_fail" ]; then pass "verify-run-ten (ten runs in a row on one static
 else failc "verify-run-ten" "$vt_fail [$(vr_diag)]"; fi
 
 # 130. verify-skills: the elixir and static overlays ship a verify skill, installed only on
-# --with-skills, with the arguments those overlays needed before (running-the-change T3). The
-# Rails overlay gets none in this sprint: checks 67 and 69 still hold it to four skills.
-# Cites: running-the-change/REQ-13 running-the-change/REQ-15
+# --with-skills, with the arguments those overlays needed before (running-the-change T3). Since
+# sixth-run T6 the Rails overlay ships one too, with check 67's arguments; its skill names
+# bin/rails server on $PORT as the start command and verify-run.sh as the script. The static
+# skill's run command carries --timeout 90 (sixth-run T7's finding).
+# Cites: running-the-change/REQ-13 running-the-change/REQ-15 sixth-run/REQ-9
 VK="$WORK/verify-skills"; mkdir -p "$VK"; vk_fail=""
 vk_one() {  # vk_one <stack> <KEY=value…>: the skill's description, then installs without and with --with-skills
   vk_stack=$1; shift
@@ -5703,9 +5795,20 @@ vk_one() {  # vk_one <stack> <KEY=value…>: the skill's description, then insta
 }
 vk_one elixir ELIXIR_FRAMEWORK=Phoenix ELIXIR_FRONTEND=LiveView APP_NAME=my_app TEST_COMMAND="mix test"
 vk_one static BUNDLER=None DEV_SERVER=None
+vk_one rails TEST_COMMAND="bundle exec rspec" TEST_FRAMEWORK=RSpec DATABASE=PostgreSQL RAILS_ARCHITECTURE=MVC API_MODE=no FRONTEND=Hotwire
+vk_r="$COPY/stacks/rails/.claude/skills/verify/SKILL.md"
+if [ -f "$vk_r" ]; then
+  grep -qF -- "--start 'bin/rails server -b 127.0.0.1 -p \"\$PORT\"'" "$vk_r" || vk_fail="$vk_fail [rails: the start command is not bin/rails server on PORT]"
+  grep -qF 'scripts/verify-run.sh' "$vk_r" || vk_fail="$vk_fail [rails: verify-run.sh not named]"
+fi
+# the static skill's run command itself carries the timeout: two of three runs in sixth-run T7
+# copied the command and left out a timeout named only beside the fallback server
+vk_s="$COPY/stacks/static/.claude/skills/verify/SKILL.md"
+grep -F 'verify-run.sh" --start' "$vk_s" 2>/dev/null | grep -qF -- '--timeout 90' \
+  || vk_fail="$vk_fail [static: the run command has no --timeout 90]"
 vk_lint=$(python3 "$ROOT/scripts/lint.py" 2>&1 | grep 'skills/verify/SKILL.md')
 [ -z "$vk_lint" ] || vk_fail="$vk_fail [lint: $(printf '%s\n' "$vk_lint" | head -2 | tr '\n' '|')]"
-if [ -z "$vk_fail" ]; then pass "verify-skills (elixir and static ship a verify skill with a description of 300 characters or fewer, installed as it is on --with-skills and not without, with no new install argument, and lint names neither)"
+if [ -z "$vk_fail" ]; then pass "verify-skills (elixir, rails and static ship a verify skill with a description of 300 characters or fewer, installed as it is on --with-skills and not without, with no new install argument; the rails one starts bin/rails server on PORT through verify-run.sh; lint names none)"
 else failc "verify-skills" "$vk_fail"; fi
 
 # 131. commit-gate: a PreToolUse command that looks for a Verified: stamp on a commit's message
@@ -5715,6 +5818,9 @@ else failc "verify-skills" "$vk_fail"; fi
 # Cites: running-the-change/REQ-18 running-the-change/REQ-19 running-the-change/REQ-20
 # running-the-change/REQ-21 running-the-change/REQ-22 running-the-change/REQ-23
 # running-the-change/REQ-24 running-the-change/REQ-25
+# Its text part (sixth-run T5) reads the commit skill: the five stamp forms, and the stamp as the
+# message's last paragraph, after any Refs line, where git reads it as a trailer.
+# Cites: sixth-run/REQ-11
 CGS="$COPY/scripts/commit-gate.sh"; CG="$WORK/commit-gate"; mkdir -p "$CG"; cg_fail=""
 CGH="$CG/home"; CGL="$CGH/commit-gate.log"
 cg_json() {  # cg_json <compact|indented> <session id, or - for none> <command> [cwd, or - for none]
@@ -5799,6 +5905,14 @@ else
   if [ -z "$cg_fail" ]; then pass "commit-gate (off by default and for every call that is not a commit; observe logs an unstamped commit; enforce blocks twice a session, then passes; a stamp in any -m part passes; a message it cannot see passes with an unseen row; its own errors exit 0; compact and indented JSON alike)"
   else failc "commit-gate" "$cg_fail"; fi
 fi
+CGK="$ROOT/plugins/shipkit-workflows/skills/commit/SKILL.md"; cgk_fail=""
+for cg_f in 'tests (<command> → exit 0)' 'gate (<report file>)' 'brief-verify (<slug>/<task>)' 'ran (<the verify-run.sh line>)' 'none (<reason>)'; do
+  grep -qF "\`Verified: $cg_f\`" "$CGK" 2>/dev/null || cgk_fail="$cgk_fail [no Verified: $cg_f]"
+done
+grep -q 'one paragraph of its own, a single line' "$CGK" 2>/dev/null || cgk_fail="$cgk_fail [no paragraph of its own]"
+grep -q "the message's last paragraph, after any \`Refs\` line" "$CGK" 2>/dev/null || cgk_fail="$cgk_fail [not the last paragraph, after Refs]"
+if [ -z "$cgk_fail" ]; then passt "commit-gate (the commit skill names the five Verified: forms, each with its parenthesis, as one paragraph of its own, the message's last, after any Refs line)"
+else failc "commit-gate" "text:$cgk_fail"; fi
 
 # 132. commit-gate-hook: hooks.json runs the gate as a second command on the Bash matcher,
 # beside the secret guard (running-the-change T6). With the gate unset, a commit that stages

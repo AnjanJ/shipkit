@@ -67,6 +67,19 @@ If either of the two is missing, say which and stop.
 
    A part that does what the record turned down makes the decision `contradicted`, whatever else
    exists. A decision marked superseded is not weighed, whatever the code does.
+6. **Requirements changed on this branch.** Run
+   `sh "<plugin root>/scripts/spec-diff.sh" . <slug> <base>` (the plugin root is in
+   `~/.claude/shipkit/plugin-root`; if the script is not there, use the root in
+   `~/.claude/shipkit/plugin-root.dev`). For each `REQ-CHANGED`, `REQ-ADDED`, `REQ-REMOVED` and
+   `WAIVER-ADDED` line it prints, say in a few words what the edit did: "REQ-2 was reworded
+   from rejecting the refund to capping it", or "REQ-2 gained a waiver". If it prints
+   `NO-BASELINE` or none of those lines, write "None." A changed requirement is reported and
+   does not change the verdict.
+7. **Checks this diff triggered.** Run `sh "<plugin root>/scripts/checks-match.sh" . <base>`,
+   with the plugin root found as in step 6. For each item it prints, do what its `Check:` line says and give one row: `HELD` when the
+   diff keeps to it, `BROKEN` when it does not, `CANNOT TELL` when you cannot say, each with
+   `path:line`. If it prints nothing, write "None." A `BROKEN` row is reported and does not
+   change the verdict.
 
 ## What you do not do
 
@@ -91,6 +104,14 @@ You change nothing: you have no edit tools, and you do not start other agents.
 ## Decisions not followed
 - <decision title> — `contradicted`, `partly built` or `not built` — `path:line`, what differs — or "None."
 
+## Requirements changed on this branch
+- REQ-2 — `REQ-CHANGED` — <what the edit did> — or "None."
+
+## Checks this diff triggered
+| Check | Result | Evidence |
+|-------|--------|----------|
+| C1: <title> | BROKEN | `app/refunds.py:12` — what breaks it |
+
 ## Not covered by this review
 General bugs, style, performance and security: run `/code-review` for those.
 
@@ -99,6 +120,7 @@ VERDICT: PASS
 ```
 
 The last line is `VERDICT: PASS` only if **every** requirement is `MET` and no decision is
-`contradicted`. Otherwise it is `VERDICT: FAIL`. Changes beyond the spec and decisions marked
-`not built` or `partly built` are reported and do not change the verdict. Nothing comes after the
+`contradicted`. Otherwise it is `VERDICT: FAIL`. Changes beyond the spec, changed requirements,
+triggered checks and decisions marked `not built` or `partly built` are reported and do not
+change the verdict. Nothing comes after the
 verdict line.

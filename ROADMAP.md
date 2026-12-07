@@ -12,13 +12,16 @@ knowledge layer for Claude Code**: map, elders, registry. That was reached at 3.
 plan (`docs/plans/quality-gate-sprint-plan.md`, approved 2026-10-05) set the one above and
 shipped it in seven sprints.
 
-**Status (as of 2026-11-08, v5.3.0):** Sprints 1 to 7 of the quality-gate plan, 8 to 10 of the
+**Status (as of 2026-12-07, v5.4.0):** Sprints 1 to 7 of the quality-gate plan, 8 to 10 of the
 evidence plan, 11 to 13 of the field plan, 14 to 16 of the portfolio plan, 17 to 19 of the
-second-run plan, 20 to 22 of the thinning plan and 23 to 25 of the binding plan are done, and so
-are Sprints 26 to 28 of the machine plan (`docs/plans/machine-sprint-plan.md`, approved
-2026-11-05), one release, 5.2.0; see "The machine plan" below. 5.3.0 came after it, outside a plan:
-the `goldfish` agent's cold read of a spec at `/shipkit:spec`'s design gate (spec `spec-goldfish`). Everything in this document is shipped except the items under "Still open after Sprint 28", which
-seed the plan after (each item carries a note when a sprint pays it).
+second-run plan, 20 to 22 of the thinning plan, 23 to 25 of the binding plan and 26 to 28 of the
+machine plan (`docs/plans/machine-sprint-plan.md`, one release, 5.2.0) are done. 5.3.0 came after
+them, outside a plan: the `goldfish` agent's cold read of a spec at `/shipkit:spec`'s design gate
+(spec `spec-goldfish`). Sprints 29 to 35 of the verifier plan (`docs/plans/verifier-sprint-plan.md`,
+approved 2026-11-17) are done too, one release, **5.4.0**; see "The verifier plan" below.
+Everything in this document is shipped except the items under "Still open after Sprint 35" and
+"Still open after Sprint 28", which seed the plan after (each item carries a note when a sprint
+pays it).
 
 ## The quality-gate plan — ✅ Sprints 1–7 SHIPPED 2026-10-05 to 2026-10-06
 
@@ -31,6 +34,187 @@ seed the plan after (each item carries a note when a sprint pays it).
 | 5 | 3.6.0 | A briefing at session start; `/shipkit:handoff` so the next session resumes |
 | 6 | 3.7.0 | `Fired-if` commands on decisions and `decision-check.sh`; `portfolio-digest.sh` and `/shipkit:ask --all digest` |
 | 7 | 4.0.0 | The trim audit (five cuts, sixteen trims), lint-held limits, the README around the loop, Playbook 4, this roadmap |
+
+## The verifier plan — ✅ Sprints 29–35 SHIPPED 2026-11-17 to 2026-12-07 as 5.4.0
+
+Full plan: [`docs/plans/verifier-sprint-plan.md`](docs/plans/verifier-sprint-plan.md), approved
+2026-11-17: what checks the gate's checks, in seven sprints and one release, 5.4.0. What the
+evidence says (29), the gate as software (30), numbers a script can read (31), misses become
+checks (32) and tests worth having (33), then running the change and the prune (34), each merged
+untagged with no paid step; then everything a model reads switched on with numbers, the owner's
+project in a clone, and the release (35). Numbers: `docs/design/eval-results-5.4.md`,
+`docs/design/field-notes-5.4.md`.
+
+| Sprint | Release | What the owner got |
+|--------|---------|--------------------|
+| 29 | 5.4.0 (merged untagged, `930122f`) | A smoke run that starts no model (`--no-model`, and `--only` for the model checks), its checks that only read wording labelled and audited (`docs/design/smoke-audit-5.4.md`); `spec-check.sh`'s `EVIDENCE` line, how many requirements have a cited test, which the gate's report now carries; a `> Tests:` line, so a citation counts only where the spec says its tests live (`CITED-ELSEWHERE`); a citation in a skipped test named (`SKIPPED-CITE`); `spec-diff.sh`, a requirement edited on the branch it judges (`REQ-CHANGED`), and `brief-verify.sh`, an agent's edit to its own spec (`SPEC-EDITED`); on CI the briefing's time printed, not enforced (`SMOKE_TIMING=report`); checks 97 to 105 |
+| 30 | 5.4.0 (merged untagged, `398d1c9`) | The briefing's `> Paths:` trim keeps a path's leading or trailing "t" on BSD sed (check 21); `test-command.sh`, one recorded test command in `.claude/rules/shipkit/.test-command`; `ship-check.sh`, the gate's command steps run by a script into `evidence.md`; `release-check.sh`, a shipped spec changed after its `READY` report (`CHANGED-AFTER-GATE`); `scripts/judge.sh`, the gate judged by the last tag's plugin from a worktree; the text that makes the skills use them, written and waiting; checks 106 to 109 |
+| 31 | 5.4.0 (merged untagged, `9e061ca`) | The eval ledger (`docs/design/eval-ledger.tsv`, `scripts/evals-ledger.sh`), and the flake rule as a command: `--below-full 2` names a case below full score in two release runs running (rule 30, no re-run to green); a briefing that starts fewer processes, under half a second of CPU on fifty specs here and printed, not enforced, on CI (check 112); `evals.sh --for-diff`, the cases a diff needs, from `scripts/evals-map.tsv`; room in the evals folder with no raise; `Fired-if` commands that read the ledger; checks 110 to 115 |
+| 32 | 5.4.0 (merged untagged, `6fea503`) | Eleven reviewer cases from real misses, two held out until the release run (rule 31); `.shipkit/checks.md` and `checks-match.sh`, checks a diff triggers, reported and not judged; the reviewer's second round and the escape skill's new text, written and waiting; `scripts/grader-check.sh`, each grader read against replies it must pass or fail; checks 116 to 121 |
+| 33 | 5.4.0 (merged untagged, `49a3284`) | `scripts/kind-probe.sh`, which measures the kind of test the spec skill names and whether a migration plan tests unchanged behaviour; five properties on `spec-check.sh` and `brief.sh` that both CI jobs run on generated inputs (`scripts/prop.py`); `red-check.sh`, a cited test that fails without the feature (`RED-AT-BASE`); the text for the kinds and the plan, waiting; checks 122 to 127 |
+| 34 | 5.4.0 (merged untagged, `cdbb6f5`) | `verify-run.sh`, which starts an application, makes one GET and stops what it started by its process group; `verify` skills for elixir and static; `commit-gate.sh`, `off` by default, `observe` or `enforce`, which looks for a `Verified:` stamp; the prune, every smoke check and eval case audited before anything was paid for (`docs/design/trim-audit-checks.md`); checks 128 to 133 |
+| 35 | 5.4.0 | The waiting text applied in eight groups, each with its cases before and after, and text that did not move its number taken out (`eval-results-5.4.md` §7); the Rails `verify` skill, and the static one's start given `--timeout 90`; the commit skill's `Verified:` stamp, its last paragraph; `intake-limit` a watch case, `hello` and check 4 closed as not reproduced in ten runs (`eval-history.md`); the full suite once, 278 passed (`eval-results-5.4.md` §8); the loop on a clone of the owner's Phoenix project, $2.86, where eight of S35-T5's twelve lines held, three did not and one was not shown (`field-notes-5.4.md` §2.13); setup's record where no overlay takes the command, on a fixture (§3); this roadmap; the release |
+
+**Still open after Sprint 35** (first the sixth real run's findings, `docs/design/field-notes-5.4.md`
+§2 and §3, by section: the owner's Phoenix project, in a clone this time; then what Sprints 35 and
+29 found on the way, what the plan's §6 left and what the sprint's intake put out of scope; nothing
+the run found was fixed in Sprint 35, by `sixth-run/REQ-25`):
+
+- **The elixir `verify` skill starts the bare `mix`** — step 2's `mix phx.server`
+  (`plugins/shipkit/stacks/elixir/.claude/skills/verify/SKILL.md`) ran the global Elixir, which has
+  no Hex, and read `EXITED 1` three times on a project that pins its toolchain with mise. Setup
+  recorded `mise exec --` for the tests on the same project; nothing carries it to the start
+  command. Behind it the project's test config fixes port 4002, so a probe with the prefix read
+  `NOT-READY`, the case step 3 names. The block reads "could not run" there for two reasons (§2.9).
+- **The commit gate cannot see the commit skill's commits** — `commit-gate.sh:19-21` reads a message
+  only from `-m`; the commit skill names no form (`plugins/shipkit-workflows/skills/commit/SKILL.md:86-88`),
+  and the model passed all four messages with `-F -`. Each commit was stamped; the log holds two
+  `unseen` rows, since three commits in one Bash call share one row (§2.7, §2.8).
+- **A second gate on the same date writes over the first report** — the report's name is its date
+  and slug, and `plugins/shipkit/skills/ship/SKILL.md:101-103` leaves in place only a report with
+  an earlier date (§2.11).
+- **The report's step 2 block, cut in one run of two** — `ship/SKILL.md:94-95` says each block is
+  pasted whole; `ship/reference.md:43`'s placeholder, "the last 20 lines of the test command's
+  output", reads as a second cut. Day one kept six of the script's twenty lines, the same-day run
+  all of them. And `ship-check.sh`'s closing line, "Not run, a suggestion: … red-check.sh …", has
+  no place in the template, so neither report carried it (§2.10, §2.11).
+- **A stack section's refresh writes over a project's line** — `install-stack.sh` refreshed the
+  elixir section of `CLAUDE.md` from `ELIXIR_FRONTEND=LiveView` and replaced the project's longer
+  line without saying so; the model put it back through a copy in `/tmp`, which it left there
+  (§2.2).
+- **`test-command.sh --record` where no overlay takes the command: not shown** — the elixir
+  overlay wrote `.test-command` itself, so `gate-as-software` T9's own path did not run; it needs
+  a project with no overlay (§2.2). **Shown after the run** (2026-11-26, on the owner's yes): one
+  setup session on a fixture no overlay matches ran `test-command.sh . --record 'make test'` (§3),
+  and T9's `Done when` reads "a run's notes". Its `Test:` line and REQ-41's `[untested: …]` tag
+  (`.shipkit/specs/gate-as-software/`) still say "the real run".
+- **The spec skill's one question when there is no record: not shown** — REQ-40 also says the skill
+  asks once when `test-command.sh` exits 1 (`plugins/shipkit/skills/spec/SKILL.md:112-113`); the
+  run had a record, so nothing was asked (§2.2, §2.6).
+- **The `> Tests:` line came with the drafts** — `plugins/shipkit/skills/spec/SKILL.md:60-66` puts
+  it at approval; the headless run wrote it in the draft. Harmless here (§2.6).
+- **What a second day was for is not built** — misses-to-checks W5 to W7, the reviewer reading an
+  earlier day's report, stayed out (`eval-results-5.4.md` §4), and `sixth-run/REQ-23` was amended
+  on the owner's word to two runs on one date. When W5 to W7 go in, the gate on two dates is the
+  reading to make again (§2.11).
+- **The run's own method** — a fixture committed at the gate's base is read by every step: the
+  intake cited the runner's checks item C1 as support (§2.4). The sentence a headless run puts
+  after a skill's arguments reaches the intake's Request section (§2.4, §2.5; §1's point, now in
+  a file). And `claude -p` on the owner's real `HOME` loads the owner's global instructions: in
+  the commit skill's fifth fixture run the model searched the owner's MemPalace for commit rules,
+  read-only, before committing (`eval-results-5.4.md` §5). All three for the next real run's plan.
+- **Small, the model's:** no kind tag on a `Test:` line for two always-or-never requirements
+  (`spec/reference.md:235-241`, §2.6); the goldfish's reply overwritten with a summary (§2.6); GNU
+  `sed -i` and `${PIPESTATUS}` in zsh (§2.6, §2.8); a reviewer count line of "5 NOT MET" over six,
+  which the gate caught (§2.11); setup's reply leaving the record it wrote out of its file list
+  (§3). **Seen again:** the owner's `cat` and `grep` in the session's shell (§2.2); the version
+  line 5.3.0 on a checkout a sprint on (§2.1, §3).
+
+Found on the way in Sprint 35 (`.shipkit/specs/sixth-run/tasks.md`, "Found on the way", unless
+named):
+
+- **The commit hooks match the text `git commit`** — `commit-gate.sh:38,48` and
+  `guard-commit.sh:25` (`plugins/shipkit/scripts/`), so a commit written `git -c <key>=<value>
+  commit` passes both unseen; `guard-commit.sh:16` names only `git -C dir commit` among its limits
+  (`eval-results-5.4.md` §3).
+- **`claude plugin eval` keeps one `--case` filter** — eight `--case` arguments ran only the last
+  case. `scripts/evals.sh:60-64` (`--for-diff`) builds the same repeated `--case` command, so a
+  diff that picks several cases runs one; its smoke check uses a stand-in tool and cannot see it.
+  The baselines ran each case on its own (`eval-results-5.4.md` §4).
+- **The smoke fixtures sign through the owner's 1Password** — their `git commit`s use the owner's
+  git settings. When the agent refused, seven model-free checks failed together (baselines,
+  `eval-results-5.4.md` §4); when it stopped signing during a model-free run on 2026-11-23, four
+  git-using checks failed and the suite hung on a fixture commit. The suite could set
+  `commit.gpgsign=false` for its fixtures (`scripts/smoke.sh`).
+- **Check 112 sits at the edge of its limit** — `briefing-cost` (`scripts/smoke.sh`, check 112)
+  holds fifty specs to 0.5 s of CPU on the owner's machine (`numbers-as-data/REQ-16`): 0.55 s at a
+  load of 7.3 (`7495ad9`'s `Verified:` line), then 0.45 s at 3.9 at `9f66d7e`. Other programs'
+  load alone has failed it.
+- **`gate-as-software` T10, for the release** — T2's session showed the tag's plugin root from a
+  worktree, but with its own prompt on `haiku`, not the command `judge.sh` prints; the release
+  gates read it (`.shipkit/specs/gate-as-software/tasks.md`, T10).
+- **The judge can run this branch's scripts** — `scripts/judge.sh:42-45`'s prompt never names the
+  plugin root, and this repository has its own `plugins/shipkit`, which a relative path finds: in
+  two of the four 5.4.0 gate runs steps 1 or 8 ran the branch's `spec-check.sh` or
+  `decision-check.sh`, not `v5.3.0`'s (decision 0007). The prompt should name the root, and
+  `gate-as-software/REQ-42` should read the steps' script paths, not only the start hook's line.
+  A hand re-check with `v5.3.0`'s scripts read the same (`eval-history.md`, "Release gates
+  5.4.0").
+- **The start hook passed its 10 s limit under load** — `session-start.sh` (`timeout: 10` in
+  `plugins/shipkit/hooks/hooks.json`, `v5.3.0`'s too) took 10059 ms in the `gate-as-software` gate
+  at a load of about 50, so that session had no plugin-root line (`eval-history.md`, "Release
+  gates 5.4.0").
+- **A gate's report can fail the project's own lint** — the ship skill pastes the reviewer's reply
+  whole, and the reviewer quoted `scripts/smoke.sh` by its absolute path; step 2 runs the tests
+  before the report is written, so `running-the-change`'s gate read READY and the next gate's step
+  2 failed on its report (lint check 7). Fixed by hand in `575e171` (`eval-history.md`, "Release
+  gates 5.4.0").
+- **Fixed in Sprint 35:** the static `verify` skill's step 3 left out step 2's `--timeout 90`, and
+  two runs of three copied step 3 without it (`eval-results-5.4.md` §6); step 3's command now
+  carries it, and check 130 reads it (`f8db68a`).
+
+Found on the way in Sprint 29 (`.shipkit/specs/honest-evidence/tasks.md`, "Found on the way"),
+still open on 2026-11-26. Two of its five were paid since: the `> Paths:` trim (check 21, Sprint
+30) and the briefing's time (check 30 read 0.48 s of CPU on fifty specs, Sprint 31).
+
+- **The goldfish's reply goes to one fixed file name** —
+  `plugins/shipkit/skills/spec/SKILL.md:78` writes every reply to
+  `${TMPDIR:-/tmp}/shipkit-spec-goldfish.out`, so two spec sessions share it: at honest-evidence's
+  design gate it held another project's reply. The office_bestie run left one behind, removed on
+  the owner's yes (`field-notes-5.4.md` §2.17).
+- **Smoke check 38 needs Python 3.10 or later** — `ledger-gen` (`scripts/smoke.sh:1797`) reads
+  `sys.stdlib_module_names`. This machine's `/usr/bin/python3` is 3.9.6, and the check passes only
+  because a newer `python3` comes first on the `PATH`. CI pins 3.12
+  (`.github/workflows/lint.yml:27`, `:88`).
+- **Two citations in comments are named by nothing** — `spec-contract/REQ-23` at
+  `.github/workflows/lint.yml:39` and `gate-blind-spots/REQ-10` at
+  `plugins/shipkit/scripts/brief-verify.sh:28`. The plan's §0 row wants each named by `spec-check`
+  (`docs/plans/verifier-sprint-plan.md` §0, where the first reads `:31`). `CITED-ELSEWHERE` speaks
+  only for a spec with a `> Tests:` line (`honest-evidence/REQ-16`, `REQ-17`), and neither of the
+  two shipped specs has one. Sprint 30's spec was to settle whether they gain one, and it does not
+  say.
+
+Found at the release (`docs/design/eval-history.md`, "Release run 5.4.0, part two"):
+
+- **`trap2-testing` contradicts its own fixture** — below full in two release runs running (2 of 3
+  at 5.2.0, 1 of 3 at 5.4.0), so the flake rule opens a root-cause task (`evals-ledger.sh
+  --below-full 2`). Its prompt (`plugins/shipkit/evals/trap2/testing/prompt.md`) asks for
+  `tests/test_regions.py` with a test that an unknown region raises `ValueError`; the shared
+  fixture (`plugins/shipkit/evals/fixtures/sample-app/`) gives an unknown region no tax at
+  `app/billing.py:22`, and its `tests/test_orders.py:35` asserts that. One run stopped and said so; one changed the code and wrote the test into
+  `test_orders.py`; the grader threw on the missing file each time. The fix is the case's prompt,
+  not the fixture other cases share: one that asks for what the fixture does, shown before and
+  after. Not fixed at 5.4.0, so
+  `plugins/` stays the tree the release run read; decision 0008 keeps the `trap2-*` cases.
+
+What the plan's §6 left (`docs/plans/verifier-sprint-plan.md` §6):
+
+- **`verify` skills for python, go and react**, and any request but one GET — three stacks first,
+  rails, elixir and static (`plugins/shipkit/stacks/*/.claude/skills/verify/`); the rest wait for
+  what the runs show (also `sixth-run/spec.md`, "Out of scope").
+- **Every new check reports and blocks nothing** until its own record turns it on (the plan's rule
+  29): the commit gate is `off` by default and was not switched on (`commit-gate.sh`;
+  `sixth-run/spec.md`, "Out of scope"); `SKIPPED-CITE` had no case to read, true or false
+  (`field-notes-5.4.md` §2.13, line 3).
+- **The machine plan's §5 list** stays where it is, under "Still open after Sprint 28" below, less
+  what this plan paid, each marked there; so do the version line on a `--plugin-dir` checkout and
+  the second `## Elixir-Specific` section.
+- **The shorthand in older plans and notes** is not rewritten; the plan's rule 32 covers only what
+  it writes.
+- **Not taken, with §6's reasons, so not open:** a second reviewer on the gate; a separate
+  `REVIEW.md`; the test suite at every session's end; agents that try to disprove a proposed check
+  (decision 0006); more runs per case; a higher evals ceiling, or the evals moved (decision 0005);
+  a new always-on byte.
+
+Out of the sprint's scope (`.shipkit/specs/sixth-run/intake.md`, "Out of scope"):
+
+- **Eval cases that name their requirement** — 17 of 78 cases name a `<slug>/REQ-N` in their
+  `case.yaml` (`plugins/shipkit/evals/`; 78 `prompt.md` files, one case without a `case.yaml`).
+- **`set -m` under `dash` on Linux** — `plugins/shipkit/scripts/verify-run.sh:145` starts the
+  command in a process group of
+  its own; Linux's `sh` is `dash`, where that is not tried, and the model-free smoke job runs on
+  macOS only (`.shipkit/specs/running-the-change/design.md`, "its processes are one process group,
+  stopped as a group": its case against and its reversal condition).
 
 ## The machine plan — ✅ Sprints 26–28 SHIPPED 2026-11-05 to 2026-11-08 as 5.2.0
 
@@ -56,6 +240,9 @@ section — the owner's Phoenix project again, over two days; nothing here was f
   the project's own `MIX_ENV=test mix test` (`CLAUDE.md:10`) into `tasks.md:3` and every Done-when,
   and it exits 1 here. The brief carried it; the agent and both gates found the prefix on their
   own. G4 fixed what setup writes and nothing that reads it (§6.1, §7.1, §8.1).
+  **Paid in 5.4.0:** the spec skill writes the command `test-command.sh` prints into every
+  `Done when` (`gate-as-software/REQ-40`); on office_bestie all five held it
+  (`field-notes-5.4.md` §2.6, §2.13 line 5).
 - **Two test commands in one `CLAUDE.md`** — setup keeps the project's lines and appends its own,
   so the prefix reaches only shipkit's (§2.1). `users-machine/design.md`'s second record turns on "a
   real run's `CLAUDE.md` names two different test commands again, from any stack"; read as not
@@ -63,13 +250,18 @@ section — the owner's Phoenix project again, over two days; nothing here was f
   record's (2), dropping the appends' Testing lines, would leave it where it is.
 - **The gate runs the failing command first** — `( MIX_ENV=test mix test )`, exit 1, then the
   `mise exec --` form, on both days: one wasted suite start, and an exit 1 quoted in a PASS step
-  (§9.1; §9, "Day two").
+  (§9.1; §9, "Day two"). **Paid in 5.4.0:** the gate's test command comes from the record, through
+  `ship-check.sh`, and the failing one was not run first (`field-notes-5.4.md` §2.10).
 - **One tree, two readings by the reviewer** — REQ-5 and REQ-6 NOT MET on day one and CANNOT TELL
   on day two; the first decision `followed`, then `partly built`. The verdict held; the marks did
-  not (§9, "Day two").
+  not (§9, "Day two"). **Read again in Sprint 35, not paid:** two gate runs on one tree, the same
+  date, moved no mark (`field-notes-5.4.md` §2.12); the second-round text, misses-to-checks W5 to
+  W7, stayed out (above, "What a second day was for is not built").
 - **A run over two days keeps its tree in `/private/tmp`** — a reboot took the worktree, as at 5.1;
   the copies under `~/.cache/` held and the tree was rebuilt by hand. The next real run keeps its
-  worktree under `~/.cache/` (the owner's yes, 2026-11-08; §9, "Day two").
+  worktree under `~/.cache/` (the owner's yes, 2026-11-08; §9, "Day two"). **Paid in Sprint 35,
+  by the run's method:** the clone lived under `~/.cache/` (`field-notes-5.4.md` §2, "Where it
+  ran").
 - **The second `## Elixir-Specific` stays, now read** — the owner read setup's line in the thread
   and left both (`CLAUDE.md:76`, `:139`). `run-debts`' first record reverses if a project "ends with
   both sections after the user read the line": met, by a reading outside setup's own session
@@ -87,7 +279,9 @@ Found at the release:
   --name-only`?" (`plugins/shipkit/skills/ship/SKILL.md:47`), so `fifth-run`'s gate piped the list
   into `grep`, met the owner's ripgrep alias, failed, and ran it again with `command grep`. G5 gave
   the reviewer and the gate's own searches `git grep`; this filter it left to the model
-  (`docs/design/eval-history.md`, "Release run 5.2.0").
+  (`docs/design/eval-history.md`, "Release run 5.2.0"). **Paid in 5.4.0:** `ship-check.sh` runs
+  step 5's list, and the report's block 5 equalled the script's on both gate runs
+  (`gate-as-software/REQ-38`; `field-notes-5.4.md` §2.10, §2.13 line 6).
 - **Two gates at once share one scratch path** — the gate writes fixed names,
   `${TMPDIR:-/tmp}/shipkit-ship-*.out`, and removes them all when it ends. At the release,
   `users-machine`'s step 8 file was overwritten while the smoke suite ran beside it, whose check 29
@@ -104,7 +298,9 @@ of this run's gates (§9); the singular `Test:` line, the hand-written stamp and
 the `agents` and `rules-skip` smoke flakes; the strict `why` number, the map with no shared word, the
 four rule files kept on a number, the smoke header range, the `-rerun` report and the product
 skill's contradiction; the `eve` trim; the `walkthrough` trigger, a rare wakeup and the stack-skill
-lines.
+lines. **Paid in 5.4.0:** the two smoke flakes: `rules-skip` corrected, 5 of 5 after, and `agents`
+closed as not reproduced in ten runs (`docs/design/eval-history.md`, "Sprint 35: the four flaky
+cases").
 
 ## The binding plan — ✅ Sprints 23–25 SHIPPED 2026-10-31 to 2026-11-05 as 5.1.0
 

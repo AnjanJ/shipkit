@@ -1,7 +1,7 @@
 # Spec: tests worth having
 
 > Spec accepted at commit `6fea503` on sprint-33/tests-worth-having.
-> Status: open
+> Status: shipped
 > Paths: scripts/kind-probe.sh, scripts/kind-replies/, scripts/prop.py, plugins/shipkit/scripts/red-check.sh, plugins/shipkit/scripts/ship-check.sh, plugins/shipkit/scripts/brief.sh, .github/workflows/lint.yml, GUIDE.md, .shipkit/specs/gate-as-software/spec.md
 > Tests: scripts/smoke.sh, scripts/prop.py
 

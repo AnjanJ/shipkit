@@ -47,6 +47,7 @@ owner's yes at the time. T9 and T10 need a paid run and wait for Sprint 35.
   - After: T6
   - Done when: `sh scripts/smoke.sh --no-model </dev/null` → check 115 `PASS`, exit 0; `sh plugins/shipkit/scripts/decision-check.sh . --run` → 0 fired, 0 error(s)
   - Note (2026-11-18): `scripts/evals-ledger.sh` was added to Files. Check 115 showed a ledger that cannot be read gave decision 0002 `HOLDS`: the queries ended in a pipe to `sort` or `cat`, whose status hid awk's failure. The queries now exit 2 on a ledger they cannot read and on an awk failure, so a command built on them reads `ERROR`.
+  - Note (2026-11-27): decision 0009 superseded three of the eleven records (graders-and-eve's "fifty-ninth case", portfolio-run's "58 cases", rule-evals' "`--group` exists"), whose $25 clauses the 5.4.0 release run fired. Check 115 now reads nine: 0009 in their place. `design.md`'s table marks the three and adds 0009.
 - [x] **T8** CI enforces the briefing's limit again → REQ-18
   - Files: .github/workflows/lint.yml, scripts/smoke.sh, .shipkit/specs/honest-evidence/spec.md
   - Test: scripts/smoke.sh check 105 (`timing-switch`), changed: the `smoke-no-model` job does not set `SMOKE_TIMING`, and the switch still works when set by hand
@@ -56,12 +57,12 @@ owner's yes at the time. T9 and T10 need a paid run and wait for Sprint 35.
   - Note (2026-11-18): the first CI run that reached a runner read check 30 at 0.69 s (PASS) and failed check 112: 0.77 s of CPU against its half second. Check 112 had read the switch too, and T8's first commit missed it. REQ-16's half second is "on the owner's machine", so check 112 now prints the time on CI (`CI=true`) and still fails on a changed output. The count of five runs starts again after that fix.
   - Done (2026-11-19): five `workflow_dispatch` runs in a row at `354eb13`, 03:35 to about 04:00 UTC, all green, smoke 238 passed and 0 failed each (runs 44452531406, 44452757519, 44452972791, 44453303674, 44453648212). Check 30, first try each time: 0.41, 0.50, 0.76, 0.97 and 0.58 s of CPU. Check 112, best of three, printed on CI: 0.54, 0.45, 0.66, 0.78 and 0.52 s. Three earlier attempts were cancelled because no macOS runner took the job; they ran no step and are not counted. The runner's spread is wide: 0.97 s is 0.03 s from the limit, and check 30 fails only if three tries in a row reach 1 s.
   - Note (2026-11-19): the next CI run, on the pull request at `f451af5` (a change to two spec files only), failed check 30 at 1.02 s, best of three, while check 112 read the same briefing at 0.72 s in the same job (run 44461093791). On the owner's yes the switch is back in the workflow, check 105 asserts it again, and REQ-18 and `honest-evidence/REQ-43` are amended. The task stays ticked: its five runs passed; the sixth showed that five runs were not enough.
-- [ ] **T9** Sprint 35: the release run appends its rows → REQ-31
+- [x] **T9** Sprint 35: the release run appends its rows → REQ-31
   - Files: docs/design/eval-ledger.tsv
   - Test: none: REQ-31 is read from Sprint 35's record
   - After: T8
   - Done when: the ledger holds the 5.4.0 release run's rows with `source` `release`
-- [ ] **T10** Sprint 35: the kit runs for the four flaky cases → REQ-32
+- [x] **T10** Sprint 35: the kit runs for the four flaky cases → REQ-32
   - Files: docs/design/eval-history.md, docs/design/eval-ledger.tsv
   - Test: none: REQ-32 is read from Sprint 35's record
   - After: T9

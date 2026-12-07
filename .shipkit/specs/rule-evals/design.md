@@ -193,6 +193,11 @@ fails.
 
 ## Decision: `--group` exists; the release run still runs everything   (→ REQ-7, REQ-8)
 
+> **Superseded on 2026-11-27** by `.shipkit/decisions/0009-the-release-run-stays-whole.md`, on the
+> owner's yes. Its own clause had fired: the 5.4.0 release run cost $26.12 by the ledger, past its
+> $25. The new record keeps the whole run every release and moves the line to $35 or 100 cases.
+> Kept as written, below, so the reasoning stays readable.
+
 **Context.** B7 approved keeping the full run before every release (20 → 38 cases, about
 $13.50). S9-T1 asks for `--group` so an arm can be run one group at a time and T5 can watch
 the three always-on cases alone.
@@ -212,7 +217,7 @@ meaning (every case, every time); T5 gets its regression watch for about $1.
 **Decision.** We chose (1).
 **Falsifiability.** We would adopt (2) if a release run of `scripts/evals.sh` passes $25 at
 list price, which is where "run everything" stops being the cheap default.
-**Fired-if.** `o=$(sh scripts/evals-ledger.sh --runs --last 1) || exit 2; printf '%s\n' "$o" | awk '$5 != "-" && $5 + 0 > 25 { f = 1 } END { exit !f }'` <!-- covers: the last release run above $25 -->
+**Fired-if.** manual <!-- superseded by 0009 -->
 
 ---
 
