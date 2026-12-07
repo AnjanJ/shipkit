@@ -60,7 +60,7 @@ result: PASS
 ### 4. Independent review
 ## Review: running-the-change against 49a3284
 
-I read the code and tests and ran none, as instructed. Test lines are in `/Users/anjan/code/shipkit/scripts/smoke.sh`. Checks 128-133 cite their requirements as `running-the-change/REQ-N`. Check 128 cites REQ-1 to REQ-10 and is the check for REQ-1 to REQ-10 below.
+I read the code and tests and ran none, as instructed. Test lines are in `scripts/smoke.sh`. Checks 128-133 cite their requirements as `running-the-change/REQ-N`. Check 128 cites REQ-1 to REQ-10 and is the check for REQ-1 to REQ-10 below.
 
 | Requirement | Verdict | Evidence |
 |---|---|---|
