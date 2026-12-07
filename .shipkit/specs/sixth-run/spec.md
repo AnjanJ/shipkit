@@ -1,7 +1,7 @@
 # Spec: Switch on, measure, release 5.4.0 (Sprint 35)
 
 > Spec accepted at commit `cdbb6f5` on sprint-35/sixth-run (2026-11-21).
-> Status: open
+> Status: shipped
 > Paths: plugins/shipkit/stacks/rails/.claude/skills/verify/, plugins/shipkit/skills/setup/SKILL.md, plugins/shipkit-workflows/skills/commit/SKILL.md, plugins/shipkit/skills/ship/, plugins/shipkit/scripts/ship-check.sh, scripts/smoke.sh, docs/design/trim-audit-checks.md, docs/design/eval-results-5.4.md, docs/design/field-notes-5.4.md, docs/design/eval-ledger.tsv, docs/design/eval-history.md, docs/design/context-cost.md, ROADMAP.md, CHANGELOG.md, README.md, GUIDE.md, docs/staff-guide.md, .claude-plugin/marketplace.json, plugins/shipkit/.claude-plugin/plugin.json, plugins/shipkit-workflows/.claude-plugin/plugin.json, docs/plans/verifier-sprint-plan.md
 > Tests: scripts/smoke.sh
 
