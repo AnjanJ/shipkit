@@ -162,6 +162,44 @@ READY results stand (the owner's yes of 2026-12-07); a re-run would not make sur
 scripts, as `honest-evidence` run 3 shows. Each later gate is read the same way, and re-checked
 by hand where steps 1 or 8 ran this branch's scripts.
 
+**The other four, 2026-12-07: each READY on its first run.** Claude Code 2.1.337. Each gate
+started only at a load under 5 (2.3 to 4.3, by the `uptime` each printed first); each session's
+start hook named the plugin inside `judge.sh`'s worktree, version 5.3.0.
+
+| Spec | Base | At | Start | Time | Session | MET (waived) | Step 8 | Steps 1 and 8 ran | Report |
+|---|---|---|---|---|---|---|---|---|---|
+| `numbers-as-data` | `398d1c9` | `78d9c32` | 07:24:11Z | 114 s | `ada3937a` | 33 (5) | 196, 0 fired | the judge's | `dd07e19` |
+| `misses-to-checks` | `9e061ca` | `dd07e19` | 07:29:49Z | 165 s | `5a5d1ad7` | 49 (8) | 196, 0 fired | 1 the judge's, 8 this branch's | `65310e2` |
+| `tests-worth-having` | `6fea503` | `65310e2` | 07:33:01Z | 117 s | `610ecc2d` | 52 (9) | 196, 0 fired | the judge's | `6e48f87` |
+| `running-the-change` | `49a3284` | `6e48f87` | 07:35:24Z | 140 s | `2a9c0491` | 35 (9) | 196, 0 fired | the judge's | `6251294` |
+
+`misses-to-checks`' step 8, re-checked by hand at `dd07e19`: `v5.3.0`'s `decision-check.sh --run`
+and this branch's print the same bytes, 196 decisions, 0 fired, 0 errors. `tests-worth-having`'s
+reviewer counted 14 waived in its reply; the report keeps spec-check's 9, as do the spec's nine
+`[untested` tags and the table's nine waived rows. `running-the-change`'s step 5 first ran `grep`,
+which is ripgrep on this machine, and failed; the judge redid it with `awk` (no migration in the
+diff, read again with `/usr/bin/grep`). That report quoted `scripts/smoke.sh` by its absolute path
+in the reviewer's reply, and was committed without a lint run; see the checkout's run 1 below.
+
+**The checkout's own gate** (`gate-as-software` and `misses-to-checks`, REQ-29). The runner gives
+`judge.sh`'s prompt and tools to the plugin in this checkout, in a detached worktree of HEAD under
+`$TMPDIR` with `.claude`'s rules, settings and agent memory copied in, so its report cannot
+overwrite a committed one; the worktree is removed after. Each session's start hook named
+`~/code/shipkit/plugins/shipkit`, version 5.4.0; the load was 2.6 to 3.1. The reports are kept
+under `~/.cache/shipkit-sixth-run-rel/gates/` (`*.checkout*.report.md`), not committed.
+
+- `gate-as-software` against `930122f`, run 1, at `6251294`, 07:38:23Z, 122 s, session
+  `a4d1095f`: **NOT READY** on step 2 alone, 43 MET (5 waived), 0 fired. `scripts/lint.sh` (check
+  7, no machine-specific absolute paths) failed on line 63 of `running-the-change`'s report, which
+  its own gate could not see: its step 2 ran before the report existed. Fixed by hand on the
+  owner's yes (`575e171`); the gap is in `ROADMAP.md`, "Still open after Sprint 35" (`e679b25`).
+- `gate-as-software` run 2, at `e679b25`, 07:44:15Z, 108 s, session `48952236`: **READY**, 43 MET
+  (5 waived), 196 decisions, 0 fired.
+- `misses-to-checks` against `9e061ca`, at `e679b25`, 07:46:17Z, 129 s, session `3b5df00d`:
+  **READY**, 49 MET (8 waived), 196 decisions, 0 fired. Its report has the name `65310e2`'s has
+  and wrote over it in the worktree only (`ROADMAP.md`, "A second gate on the same date writes
+  over the first report").
+
 ## Sprint 35: `red-check.sh` on the owner's project, in a clone (tests-worth-having T11, 2026-11-25)
 
 REQ-50, read from the sixth real run (`docs/design/field-notes-5.4.md` §2.8). It ran on a

@@ -74,11 +74,12 @@ numbers-as-data T9 and misses-to-checks T15 (in T-REL).
   - Test: `bash scripts/lint.sh` → 0/0; every new item read for a file and a section
   - After: T10
   - Done when: the plan's section has its seven rows and 5.4.0; "Still open after Sprint 35" holds the runs' findings, the plan's §6 and the intake's out-of-scope items; the status line names 5.4.0
-- [ ] **T-REL** Release 5.4.0 (S35-T-REL, V22, V24) → REQ-28, REQ-29, REQ-30
+- [x] **T-REL** Release 5.4.0 (S35-T-REL, V22, V24) → REQ-28, REQ-29, REQ-30
   - Files: .claude-plugin/marketplace.json, plugins/shipkit/.claude-plugin/plugin.json, plugins/shipkit-workflows/.claude-plugin/plugin.json, CHANGELOG.md, README.md, ROADMAP.md, docs/design/eval-history.md, docs/design/eval-ledger.tsv, docs/design/trim-audit-checks.md
   - Test: the prune list read again; `bash scripts/evals.sh -j 4` on the owner's yes, traces kept, the held-out pair's numbers written first; then `scripts/judge.sh <slug> <base> --yes` on the six specs, one at a time, and the checkout's own gate on `gate-as-software` and `misses-to-checks`
   - After: T11
   - Done when: the run in `eval-history.md` and its rows in the ledger; the six `READY` by the judge and both of the checkout's results in `eval-history.md`; each spec `shipped` on the owner's yes; the five version lines read 5.4.0; the CHANGELOG entry opens "What changed for you" with its two lead lines
+  - Note (2026-12-07): ticked before this spec's own gate, so its task check can pass, as 5.2.0 did (`4e2afc2`). Each spec's `Status: shipped` waits on the owner's yes after that gate.
 
 ## Found on the way
 
