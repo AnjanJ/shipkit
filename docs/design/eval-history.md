@@ -200,6 +200,29 @@ under `~/.cache/shipkit-sixth-run-rel/gates/` (`*.checkout*.report.md`), not com
   and wrote over it in the worktree only (`ROADMAP.md`, "A second gate on the same date writes
   over the first report").
 
+**`sixth-run` against `cdbb6f5`, judged by `v5.3.0`: READY on the second run.** Steps 1 and 8 ran
+the judge's scripts both times.
+
+- Run 1, at `a202464`, 07:50:32Z, 135 s, session `f8cd613e`: **NOT READY** on step 4 alone,
+  REQ-29 NOT MET: the six specs it names still read `Status: open`. This record had put each
+  Status change after all the gates; 5.2.0 set each spec `shipped` before `fifth-run`'s gate
+  (`1dc6183`, `b60377d`). The reviewer also counted `sixth-run`'s own Status, and could not
+  confirm the checkout's results, though it cited the lines above. The report is kept under
+  `~/.cache/shipkit-sixth-run-rel/gates/` and was removed from the tree on the owner's yes.
+- On the owner's yes the six were set `shipped` in one commit (`6372bfd`), each spec's shipping
+  commit for `release-check.sh`.
+- Run 2, at `6372bfd`, 08:12:24Z, 106 s, session `a273c7f2`: **READY**, 30 MET (26 waived),
+  REQ-29 MET, 196 decisions, 0 fired. Its report and `sixth-run`'s own `Status: shipped` went in
+  one commit (`1924b80`), as `0107154` did for 5.2.0.
+
+**`release-check.sh .` after `1924b80`:** 38 shipped specs, 6 findings. Five are `NO-REPORT` on
+specs shipped before reports were kept (`install-lifecycle`, `measure-and-slim`,
+`product-intake-brief`, `spec-contract`, `unsetup-safety`), there before this release (31 shipped,
+5 findings at `575e171`). One is `CHANGED-AFTER-GATE numbers-as-data 1`: `a202464`, the record of
+these gates above, touched `docs/design/eval-history.md`, one of that spec's paths, after its gate
+at `78d9c32`. Nothing it changed is read by `numbers-as-data`'s requirements; kept as a finding
+on the owner's yes, not re-gated. CI runs the script without `--enforce`, so it prints and passes.
+
 ## Sprint 35: `red-check.sh` on the owner's project, in a clone (tests-worth-having T11, 2026-11-25)
 
 REQ-50, read from the sixth real run (`docs/design/field-notes-5.4.md` §2.8). It ran on a
