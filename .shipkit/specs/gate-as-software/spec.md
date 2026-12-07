@@ -1,7 +1,7 @@
 # Spec: gate as software
 
 > Spec accepted at commit `930122f` on sprint-30/gate-as-software.
-> Status: open
+> Status: shipped
 > Paths: plugins/shipkit/scripts/, scripts/smoke.sh, scripts/judge.sh, .github/workflows/, .shipkit/decisions/0007-a-change-does-not-judge-itself.md, plugins/shipkit/skills/ship/, plugins/shipkit/skills/spec/, plugins/shipkit/skills/setup/, GUIDE.md
 > Tests: scripts/smoke.sh, .github/workflows/
 
