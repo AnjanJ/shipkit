@@ -133,6 +133,17 @@ named):
 - **`gate-as-software` T10, for the release** — T2's session showed the tag's plugin root from a
   worktree, but with its own prompt on `haiku`, not the command `judge.sh` prints; the release
   gates read it (`.shipkit/specs/gate-as-software/tasks.md`, T10).
+- **The judge can run this branch's scripts** — `scripts/judge.sh:42-45`'s prompt never names the
+  plugin root, and this repository has its own `plugins/shipkit`, which a relative path finds: in
+  two of the four 5.4.0 gate runs steps 1 or 8 ran the branch's `spec-check.sh` or
+  `decision-check.sh`, not `v5.3.0`'s (decision 0007). The prompt should name the root, and
+  `gate-as-software/REQ-42` should read the steps' script paths, not only the start hook's line.
+  A hand re-check with `v5.3.0`'s scripts read the same (`eval-history.md`, "Release gates
+  5.4.0").
+- **The start hook passed its 10 s limit under load** — `session-start.sh` (`timeout: 10` in
+  `plugins/shipkit/hooks/hooks.json`, `v5.3.0`'s too) took 10059 ms in the `gate-as-software` gate
+  at a load of about 50, so that session had no plugin-root line (`eval-history.md`, "Release
+  gates 5.4.0").
 - **Fixed in Sprint 35:** the static `verify` skill's step 3 left out step 2's `--timeout 90`, and
   two runs of three copied step 3 without it (`eval-results-5.4.md` §6); step 3's command now
   carries it, and check 130 reads it (`f8db68a`).
