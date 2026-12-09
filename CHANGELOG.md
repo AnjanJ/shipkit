@@ -10,11 +10,24 @@ file — follows it (from 2026-10-22; the three entries before it carry the para
 worded by the model, and when no requirement has a test the script writes the sentence the gate
 tells you: "The result rests on reading alone: no requirement has a test."
 
+The reviewer runs on Opus at xhigh effort, whatever model your session
+uses. `/shipkit:ship`'s review is read by a model as strong as the one that most likely wrote the
+code, at the effort its owner works at. A review costs more than it did on `sonnet`: the 55 Opus
+reviews of October came to $112.34 at list price, $65.29 at `sonnet` prices on the same tokens.
+
 - **`ship-check.sh` writes the `> Evidence:` line** into `evidence.md`, under `## For the report`
   after the blocks, from spec-check's `EVIDENCE` numbers, and the reading-alone sentence when `tested=0`; the
   ship skill and `reference.md` copy them. A smoke run's gate had written spec-check's raw line
   into the report and left the sentence out (honest-evidence/design.md, new record). Check 107
   holds both lines, for a finished feature and for one with every requirement waived.
+- **`agents/reviewer.md` pins `model: opus` and `effort: xhigh`**, was `model: sonnet`, on the
+  owner's word: a new record in `review-and-ship/design.md` supersedes "The reviewer runs on
+  `sonnet`". `EVALS_MODEL` sets the eval session's model and the agent's own field outranks it, so
+  the `reviewer` cases now run the reviewer on Opus.
+- **The refunds fixture's REQ-1 test proves the amount** (`evals/lib/review-fixture.sh`): the
+  fake gateway's refund number carries it. The Opus reviewer read the old test as REQ-1 NOT MET.
+  Check 118 holds the four old reviewer trees to `8b7c10b`, was `9e061ca`, and
+  misses-to-checks/REQ-1 is amended (its `design.md`, new record).
 
 ## [5.4.0] — 2026-12-07
 
