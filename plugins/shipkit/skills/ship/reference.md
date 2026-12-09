@@ -81,8 +81,9 @@ Rules:
 - The evidence section is not optional: a result with no evidence under it is not a result.
 - The blocks of steps 1, 2, 3, 5, 7 and 8 are pasted from `ship-check.sh`'s `evidence.md`, whole
   and unchanged. Nothing in the evidence is typed from memory.
-- The `> Evidence:` line is copied from step 1's `EVIDENCE` line: `tested` of `tested + waived +
-  uncited`, and `waived` read only. It is never counted by hand.
+- The `> Evidence:` line is copied whole from `evidence.md`, where `ship-check.sh` writes it from
+  step 1's `EVIDENCE` line: `tested` of `tested + waived + uncited`, and `waived` read only. It is
+  never counted or worded by hand.
 - The "Checks this diff triggered" line counts the rows of the reviewer's section of that
   name. When the reviewer wrote "None.", the line reads `Checks this diff triggered: 0`.
 - Write the plugin's location as `<plugin root>` in commands, never the absolute path: the

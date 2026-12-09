@@ -4024,7 +4024,7 @@ else failc "test-command" "$tc_fail"; fi
 # gate-as-software/REQ-12 gate-as-software/REQ-13 gate-as-software/REQ-14 gate-as-software/REQ-15
 # gate-as-software/REQ-16 gate-as-software/REQ-17 gate-as-software/REQ-18 gate-as-software/REQ-19
 # gate-as-software/REQ-20 gate-as-software/REQ-21 gate-as-software/REQ-22 gate-as-software/REQ-23
-# tests-worth-having/REQ-43 sixth-run/REQ-12
+# tests-worth-having/REQ-43 sixth-run/REQ-12 honest-evidence/REQ-34 honest-evidence/REQ-35
 SK="$WORK/sck"; mkdir -p "$SK/base" "$SK/tmp" "$SK/tmp-h" "$SK/bin"
 (cd "$SK/base" && bash "$COPY/evals/reviewer/all-met/fixture.sh" >/dev/null 2>&1)
 printf '#!/bin/sh\necho called >> "%s"\n' "$SK/claude.log" > "$SK/bin/claude"; chmod +x "$SK/bin/claude"
@@ -4046,12 +4046,25 @@ case "$sk_dir" in "$SK/tmp"/shipkit-ship.??????) ;; *) sk_fail="$sk_fail [a: the
 case "$(sed -n 1p "$sk_ev" 2>/dev/null)" in "shipkit ship-check: refunds at "*" against "*) ;; *) sk_fail="$sk_fail [a: evidence.md's first line: $(sed -n 1p "$sk_ev" 2>/dev/null)]";; esac
 grep -qF '`sh <plugin root>/scripts/spec-check.sh . refunds --as-shipped` → exit 0' "$sk_ev" 2>/dev/null || sk_fail="$sk_fail [a: step 1's command and exit status are not in its block]"
 grep -q '^evidence: EVIDENCE refunds tested=2 waived=1 uncited=0$' "$sk_ev" 2>/dev/null || sk_fail="$sk_fail [a: step 1 has no evidence: line with spec-check's EVIDENCE line]"
+grep -qx '> Evidence: 2 of 3 requirements have a cited test; 1 read only.' "$sk_ev" 2>/dev/null || sk_fail="$sk_fail [a: step 1 has no > Evidence: line made from the EVIDENCE line]"
+grep -q 'reading alone' "$sk_ev" 2>/dev/null && sk_fail="$sk_fail [a: the reading-alone sentence with two requirements tested]"
 grep -q '^Requirements changed on this branch:$' "$sk_ev" 2>/dev/null && grep -q '^spec-diff: ' "$sk_ev" 2>/dev/null || sk_fail="$sk_fail [a: step 1 does not carry spec-diff's output]"
 grep -qF '`python3 -m unittest discover -s tests` → exit 0' "$sk_ev" 2>/dev/null || sk_fail="$sk_fail [a: step 2's command and exit status are not in its block]"
 grep -q 'no migration in the diff' "$sk_ev" 2>/dev/null || sk_fail="$sk_fail [a: step 5 does not say there is no migration]"
 [ "$(grep -c '^result: PASS — ' "$sk_ev" 2>/dev/null)" = 6 ] || sk_fail="$sk_fail [a: $(grep -c '^result: PASS — ' "$sk_ev" 2>/dev/null) result: PASS lines, want 6]"
 [ "$(sed -n '$p' "$sk_ev" 2>/dev/null)" = "Not run, a suggestion: sh \"<plugin root>/scripts/red-check.sh\" . refunds base --test '$SK_T'" ] \
   || sk_fail="$sk_fail [a: evidence.md does not end with the red-check.sh command and the test command given: $(sed -n '$p' "$sk_ev" 2>/dev/null)]"
+# a2. every requirement waived: the > Evidence: line says 0 of 3, with the sentence the user is
+# told (the report's line and the reply came from the model until 2026-12-09, and a run wrote
+# spec-check's EVIDENCE line into the report's line)
+cp -R "$SK/base" "$SK/a2"
+sed -e 's/^  amount and return the gateway.s refund number\.$/& [untested: smoke fixture, every requirement waived]/' \
+    -e 's/^  raise `RefundRejected` and shall not call the gateway\.$/& [untested: smoke fixture, every requirement waived]/' \
+    "$SK/a2/.shipkit/specs/refunds/spec.md" > "$SK/a2.spec" && cp "$SK/a2.spec" "$SK/a2/.shipkit/specs/refunds/spec.md"
+sk_commit "$SK/a2" "waive every requirement"; sk_run "$SK/a2" refunds base --test "$SK_T"
+grep -qx '> Evidence: 0 of 3 requirements have a cited test; 3 read only.' "$sk_ev" 2>/dev/null \
+  && grep -qx 'The result rests on reading alone: no requirement has a test.' "$sk_ev" 2>/dev/null \
+  || sk_fail="$sk_fail [a2: every requirement waived: $(grep -E '^(evidence|> Evidence|The result)' "$sk_ev" 2>/dev/null | tr '\n' '|')]"
 # b. one task unticked: step 3 fails and names the line; exit 1
 cp -R "$SK/base" "$SK/b"
 sed 's/^- \[x\] \*\*T3\*\*/- [ ] **T3**/' "$SK/b/.shipkit/specs/refunds/tasks.md" > "$SK/b.tasks" && cp "$SK/b.tasks" "$SK/b/.shipkit/specs/refunds/tasks.md"

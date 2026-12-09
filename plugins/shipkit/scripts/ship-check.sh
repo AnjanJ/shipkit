@@ -148,7 +148,17 @@ block 1 "Spec check, as shipped" "\`sh <plugin root>/scripts/spec-check.sh . $SL
   "$S/spec-check.out" "(no output)" "$r" "exit $rc"
 ev_line=$(grep '^EVIDENCE ' "$S/spec-check.out" 2>/dev/null | sed -n 1p)
 sh "$HERE/spec-diff.sh" . "$SLUG" "$BASE" > "$S/spec-diff.out" 2>&1
+# The report's > Evidence: line is written here, not by the model that pastes it: tested of
+# tested + waived + uncited, and waived read only. With nothing tested, the sentence the user
+# is told comes with it.
+ev_t=$(printf '%s\n' "$ev_line" | sed -n 's/.* tested=\([0-9]*\).*/\1/p')
+ev_w=$(printf '%s\n' "$ev_line" | sed -n 's/.* waived=\([0-9]*\).*/\1/p')
+ev_u=$(printf '%s\n' "$ev_line" | sed -n 's/.* uncited=\([0-9]*\).*/\1/p')
 { printf 'evidence: %s\n' "${ev_line:-none printed}"
+  if [ -n "$ev_t" ] && [ -n "$ev_w" ] && [ -n "$ev_u" ]; then
+    printf '> Evidence: %s of %s requirements have a cited test; %s read only.\n' "$ev_t" "$((ev_t + ev_w + ev_u))" "$ev_w"
+    [ "$ev_t" -eq 0 ] && echo "The result rests on reading alone: no requirement has a test."
+  fi
   echo "Requirements changed on this branch:"
   if [ -s "$S/spec-diff.out" ]; then cat "$S/spec-diff.out"; else echo "none"; fi
 } >> "$EV"

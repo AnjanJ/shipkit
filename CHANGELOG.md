@@ -4,6 +4,18 @@ All notable changes to Shipkit are documented here. Newest first. Every entry op
 **What changed for you**, in plain words; the ledger — which decision, which number, which
 file — follows it (from 2026-10-22; the three entries before it carry the paragraph too).
 
+## [Unreleased]
+
+**What changed for you.** The ship report's `> Evidence:` line is written by `ship-check.sh`, not
+worded by the model, and when no requirement has a test the script writes the sentence the gate
+tells you: "The result rests on reading alone: no requirement has a test."
+
+- **`ship-check.sh` writes the `> Evidence:` line** into `evidence.md` under step 1's `evidence:`
+  line, from spec-check's `EVIDENCE` numbers, and the reading-alone sentence when `tested=0`; the
+  ship skill and `reference.md` copy them. A smoke run's gate had written spec-check's raw line
+  into the report and left the sentence out (honest-evidence/design.md, new record). Check 107
+  holds both lines, for a finished feature and for one with every requirement waived.
+
 ## [5.4.0] — 2026-12-07
 
 **What changed for you.** The gate's evidence now comes from a script, and it says how much was
