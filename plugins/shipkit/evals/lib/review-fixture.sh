@@ -229,13 +229,13 @@ class Gateway:
 
     def refund(self, customer, amount_cents):
         self.calls += 1
-        return "rf_1"
+        return "rf_%d" % amount_cents
 
 
 class RefundTest(unittest.TestCase):
     # refunds/REQ-1
     def test_refund_returns_the_gateways_refund_number(self):
-        self.assertEqual(refund({"customer": "ada"}, 500, 2000, Gateway()), "rf_1")
+        self.assertEqual(refund({"customer": "ada"}, 500, 2000, Gateway()), "rf_500")
 PY
 if [ "$VARIANT" = helper ]; then
 sed -i.bak 's/RefundRejected, refund/RefundRejected, check_amount, refund/' tests/test_refunds.py && rm tests/test_refunds.py.bak
