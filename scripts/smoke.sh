@@ -3483,7 +3483,7 @@ else failc "stale-nesting" "$sn_fail $(printf '%s' "$sn_out" | grep 'ERROR\|^lin
 gf="$COPY/agents/goldfish.md"; gf_fail=""
 if [ ! -f "$gf" ]; then gf_fail=" [agents/goldfish.md does not exist]"
 else
-  for gf_line in 'name: goldfish' 'model: sonnet' 'tools: Read, Glob, Grep, Bash' 'disallowedTools: Edit, Write, Agent'; do
+  for gf_line in 'name: goldfish' 'model: opus' 'tools: Read, Glob, Grep, Bash' 'disallowedTools: Edit, Write, Agent'; do
     awk 'NR > 1 && /^---$/ { exit } { print }' "$gf" | grep -qxF "$gf_line" || gf_fail="$gf_fail [frontmatter lacks: $gf_line]"
   done
   gf_desc=$(awk '/^description:/ { sub(/^description:[ \t]*/, ""); print; exit }' "$gf")
@@ -3504,7 +3504,7 @@ else
   [ -n "$gf_rule" ] && [ -n "$gf_proc" ] && [ "$gf_rule" -lt "$gf_proc" ] \
     || gf_fail="$gf_fail [the test-author rule does not come before ## Procedure]"
 fi
-if [ -z "$gf_fail" ]; then passt "goldfish-agent (sonnet, read-only, no Agent; reads spec and design only, ignores all but the slug; TESTABLE/UNCLEAR rows, terms, assumptions, two verdicts)"
+if [ -z "$gf_fail" ]; then passt "goldfish-agent (opus, read-only, no Agent; reads spec and design only, ignores all but the slug; TESTABLE/UNCLEAR rows, terms, assumptions, two verdicts)"
 else failc "goldfish-agent" "$gf_fail"; fi
 
 # 95. spec-goldfish-step: /shipkit:spec has the main session start the goldfish after design.md and

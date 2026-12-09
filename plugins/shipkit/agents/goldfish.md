@@ -1,7 +1,7 @@
 ---
 name: goldfish
 description: "Reads a spec cold, before its tasks are written. Started by /shipkit:spec only."
-model: sonnet
+model: opus
 tools: Read, Glob, Grep, Bash
 disallowedTools: Edit, Write, Agent
 maxTurns: 30

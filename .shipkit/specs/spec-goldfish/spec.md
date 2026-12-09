@@ -30,7 +30,8 @@ Source: `.shipkit/specs/spec-goldfish/intake.md` (2026-11-08); Google's Elephant
 
 - **REQ-1.** The shipkit plugin shall ship an agent `goldfish` in
   `plugins/shipkit/agents/goldfish.md` with `model: sonnet`, `tools: Read, Glob, Grep, Bash` and
-  `disallowedTools: Edit, Write, Agent`.
+  `disallowedTools: Edit, Write, Agent`. *Amended 2026-12-09, on the owner's word:* `model: opus`
+  in place of `model: sonnet`, as for every shipkit agent.
 - **REQ-2.** When started with a spec slug, the goldfish shall read `.shipkit/specs/<slug>/spec.md`,
   then `design.md` if it exists, then the repository files those two name, and no other file under
   `.shipkit/specs/<slug>/`.
