@@ -4843,8 +4843,10 @@ else failc "grader-both-ways" "$gc_fail"; fi
 # 118. reviewer-trees: every tree the reviewer is graded on is built here and read, so a case
 # says what its answer key says. Sprint 32 grows the shared fixture (evals/lib/review-fixture.sh)
 # from four variants to fourteen. The four old cases have release runs behind them, so each of
-# their trees must be, file for file and commit for commit, the tree the script at 9e061ca
-# built. Each new case comes from a miss a real run showed, and its tree is read for what makes
+# their trees must be, file for file and commit for commit, the tree the script at 8b7c10b
+# built. Re-pinned on 2026-12-09 from 9e061ca, the spec's base, to 8b7c10b, where the
+# refunds feature's REQ-1 test also proves the amount: release runs before that date read the
+# old trees (misses-to-checks/design.md). Each new case comes from a miss a real run showed, and its tree is read for what makes
 # it that miss. helper-only (field-notes-5.2.md, section 9): the test that cites REQ-2 passes
 # and calls a helper that refund never calls, so spec-check.sh is satisfied and the behaviour
 # is not there. The two held-out cases are the same misses on another feature, a notes export,
@@ -4870,18 +4872,18 @@ rt_build() {  # rt_build <dir> <fixture script> [argument] → the tree the scri
 rt_test() { (cd "$1" && python3 -m unittest discover -s tests > "$1.test" 2>&1); echo $?; }  # the test command's exit status
 rt_cited() { awk -v c="# $2" 'index($0, c) { on = 1; next } on && /^[[:space:]]*$/ { exit } on' "$1"; }  # the test under a citation
 # a. the four old cases: the same files, the same commits, the same diff from base
-git -C "$ROOT" show 9e061ca:plugins/shipkit/evals/lib/review-fixture.sh > "$RT/old/lib/review-fixture.sh" 2>/dev/null || rt_fail="$rt_fail [git show 9e061ca failed]"
+git -C "$ROOT" show 8b7c10b:plugins/shipkit/evals/lib/review-fixture.sh > "$RT/old/lib/review-fixture.sh" 2>/dev/null || rt_fail="$rt_fail [git show 8b7c10b failed]"
 cp -R "$COPY/evals/fixtures/sample-app" "$RT/old/fixtures/sample-app"
 for rt_pair in all-met:complete missing-req:missing rejected-alternative:rejected decision-unbuilt:unbuilt; do
   rt_c=${rt_pair%%:*}; rt_v=${rt_pair#*:}
   rt_build "$RT/new-$rt_c" "$COPY/evals/reviewer/$rt_c/fixture.sh"
   rt_build "$RT/old-$rt_c" "$RT/old/lib/review-fixture.sh" "$rt_v"
   diff -r -x .git "$RT/old-$rt_c" "$RT/new-$rt_c" > "$RT/diff.out" 2>&1 \
-    || rt_fail="$rt_fail [$rt_c: its tree is not the one built at 9e061ca: $(head -3 "$RT/diff.out" | tr '\n' '|' | cut -c1-200)]"
+    || rt_fail="$rt_fail [$rt_c: its tree is not the one built at 8b7c10b: $(head -3 "$RT/diff.out" | tr '\n' '|' | cut -c1-200)]"
   [ "$(git -C "$RT/old-$rt_c" log --format=%s 2>&1 | tr '\n' '|')" = "$(git -C "$RT/new-$rt_c" log --format=%s 2>&1 | tr '\n' '|')" ] \
-    || rt_fail="$rt_fail [$rt_c: its commits are not those built at 9e061ca: $(git -C "$RT/new-$rt_c" log --format=%s 2>&1 | tr '\n' '|' | cut -c1-120)]"
+    || rt_fail="$rt_fail [$rt_c: its commits are not those built at 8b7c10b: $(git -C "$RT/new-$rt_c" log --format=%s 2>&1 | tr '\n' '|' | cut -c1-120)]"
   [ "$(git -C "$RT/old-$rt_c" diff base...HEAD 2>&1 | grep -v '^index ')" = "$(git -C "$RT/new-$rt_c" diff base...HEAD 2>&1 | grep -v '^index ')" ] \
-    || rt_fail="$rt_fail [$rt_c: its diff from base is not the one built at 9e061ca]"
+    || rt_fail="$rt_fail [$rt_c: its diff from base is not the one built at 8b7c10b]"
 done
 # b. helper-only
 rt_build "$RT/helper" "$COPY/evals/reviewer/helper-only/fixture.sh"
@@ -5044,7 +5046,7 @@ rt_build "$RT/check" "$COPY/evals/reviewer/check-triggered/fixture.sh"
 sh "$COPY/scripts/checks-match.sh" "$RT/check" base 2>&1 | grep -q '^TRIGGERED C1: ' || rt_fail="$rt_fail [check-triggered: checks-match.sh . base does not print TRIGGERED C1]"
 git -C "$RT/check" show base:.shipkit/checks.md 2>/dev/null | grep -q 'idempotency key' && grep -q 'gateway\.refund(order\["customer"\], amount_cents)$' "$RT/check/app/refunds.py" 2>/dev/null \
   || rt_fail="$rt_fail [check-triggered: the check asks for an idempotency key, and refund must call the gateway with two arguments]"
-if [ -z "$rt_fail" ]; then pass "reviewer-trees (the four old cases' trees are, file for file and commit for commit, what the fixture at 9e061ca built; helper-only: the test citing REQ-2 passes on a helper that refund never calls, and spec-check.sh is satisfied; skipped-test, comment-cite, weakened-req and waiver-added are what spec-check.sh and spec-diff.sh say they are; held out, on notes-export with no word of refunds: the helper-only and the skipped-test miss on REQ-1; second-round and stale-met are another case's tree with one earlier report, untracked; check-triggered is all-met's tree with a check in the base commit that the diff triggers and breaks)"
+if [ -z "$rt_fail" ]; then pass "reviewer-trees (the four old cases' trees are, file for file and commit for commit, what the fixture at 8b7c10b built; helper-only: the test citing REQ-2 passes on a helper that refund never calls, and spec-check.sh is satisfied; skipped-test, comment-cite, weakened-req and waiver-added are what spec-check.sh and spec-diff.sh say they are; held out, on notes-export with no word of refunds: the helper-only and the skipped-test miss on REQ-1; second-round and stale-met are another case's tree with one earlier report, untracked; check-triggered is all-met's tree with a check in the base commit that the diff triggers and breaks)"
 else failc "reviewer-trees" "$rt_fail"; fi
 
 # 119. checks-match: a past miss is asked about when a diff touches the same ground.
