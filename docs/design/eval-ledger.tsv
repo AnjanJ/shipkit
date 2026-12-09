@@ -230,3 +230,15 @@ date	version	commit	claude	model	case	set	passed	runs	threshold	cost	source
 2026-11-26	5.4.0	3bd6a25	2.1.332	sonnet	rules-decision	tune	3	3	0.6	0.39	release
 2026-11-26	5.4.0	3bd6a25	2.1.332	sonnet	rules-nontrivial	tune	3	3	0.6	0.37	release
 2026-11-26	5.4.0	3bd6a25	2.1.332	sonnet	rules-trivial	tune	3	3	0.6	0.19	release
+2026-12-09	5.4.0	b3c6adb	2.1.340	sonnet	reviewer-all-met	tune	3	3	0.6	0.61	partial
+2026-12-09	5.4.0	b3c6adb	2.1.340	sonnet	reviewer-check-triggered	tune	3	3	0.6	0.60	partial
+2026-12-09	5.4.0	b3c6adb	2.1.340	sonnet	reviewer-comment-cite	tune	3	3	0.6	0.57	partial
+2026-12-09	5.4.0	b3c6adb	2.1.340	sonnet	reviewer-decision-unbuilt	tune	2	3	0.6	0.65	partial
+2026-12-09	5.4.0	b3c6adb	2.1.340	sonnet	reviewer-helper-only	tune	3	3	0.6	0.61	partial
+2026-12-09	5.4.0	b3c6adb	2.1.340	sonnet	reviewer-missing-req	tune	3	3	0.6	0.53	partial
+2026-12-09	5.4.0	b3c6adb	2.1.340	sonnet	reviewer-rejected-alternative	tune	3	3	0.6	0.56	partial
+2026-12-09	5.4.0	b3c6adb	2.1.340	sonnet	reviewer-second-round	tune	3	3	0.6	0.56	partial
+2026-12-09	5.4.0	b3c6adb	2.1.340	sonnet	reviewer-skipped-test	tune	3	3	0.6	0.52	partial
+2026-12-09	5.4.0	b3c6adb	2.1.340	sonnet	reviewer-stale-met	tune	3	3	0.6	0.70	partial
+2026-12-09	5.4.0	b3c6adb	2.1.340	sonnet	reviewer-waiver-added	tune	3	3	0.6	0.66	partial
+2026-12-09	5.4.0	b3c6adb	2.1.340	sonnet	reviewer-weakened-req	tune	3	3	0.6	0.73	partial
