@@ -573,3 +573,32 @@ one rule:
   that sentence gains this case.
 - `.shipkit/specs/numbers-as-data/spec.md`: three dated notes, on REQ-21, REQ-27 and the term
   "A case's set".
+
+---
+
+## Decision: The four old trees move once, to a REQ-1 test that proves the amount   (→ REQ-1)
+
+**Context.** REQ-1 held the trees of `reviewer-all-met`, `reviewer-missing-req`,
+`reviewer-rejected-alternative` and `reviewer-decision-unbuilt` to what the shared fixture built
+at `9e061ca`, so their release runs stay comparable. On 2026-12-09 the reviewer moved to Opus at
+xhigh effort (`review-and-ship/design.md`), and it read the complete feature as REQ-1 NOT MET:
+REQ-1 asks for the amount to reach the gateway, and the test's fake gateway ignored the amount.
+Smoke check 29 failed on it. A `sonnet` reviewer had passed the same tree.
+
+**Alternatives.**
+1. Keep the trees; give check 29 a fixture of its own.
+2. Change the test and move REQ-1's pin to the commit that changes it.
+3. Keep the trees and the `sonnet` reviewer.
+
+**Case for (2).** The case called all-met should have every requirement met, and Opus showed
+REQ-1's was not proven. Under (1) the `reviewer-all-met` eval keeps an answer key that an Opus
+reviewer contradicts. The change keeps every line where it was (`8b7c10b`), so the recorded
+replies and earlier reports that cite `tests/test_refunds.py:22` and `:27` stay true.
+
+**Case against (2).** Release runs before 2026-12-09 read the old trees, so a pass rate across
+that date compares two fixtures. The ledger's rows carry their dates and commits, which is how
+to tell them apart.
+
+**Decision.** We chose (2), on the owner's word. REQ-1 is amended to `8b7c10b`.
+**Falsifiability.** We would reverse this if a reviewer case's result moved across the date for
+a reason the amount assertion explains, and the old reading was the one wanted.

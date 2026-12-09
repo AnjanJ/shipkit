@@ -97,7 +97,8 @@ The four cases the reviewer has today:
 - **REQ-1.** For each of `reviewer-all-met`, `reviewer-missing-req`,
   `reviewer-rejected-alternative` and `reviewer-decision-unbuilt`, the case's tree shall hold
   the same files with the same contents as the tree the shared fixture built for it at the base
-  of this spec.
+  of this spec. *Amended 2026-12-09, on the owner's word:* at `8b7c10b`, where the refunds
+  feature's REQ-1 test also proves the amount.
 
 Five tuning cases, each from a real miss:
 

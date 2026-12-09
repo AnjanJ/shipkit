@@ -3483,7 +3483,7 @@ else failc "stale-nesting" "$sn_fail $(printf '%s' "$sn_out" | grep 'ERROR\|^lin
 gf="$COPY/agents/goldfish.md"; gf_fail=""
 if [ ! -f "$gf" ]; then gf_fail=" [agents/goldfish.md does not exist]"
 else
-  for gf_line in 'name: goldfish' 'model: sonnet' 'tools: Read, Glob, Grep, Bash' 'disallowedTools: Edit, Write, Agent'; do
+  for gf_line in 'name: goldfish' 'model: opus' 'tools: Read, Glob, Grep, Bash' 'disallowedTools: Edit, Write, Agent'; do
     awk 'NR > 1 && /^---$/ { exit } { print }' "$gf" | grep -qxF "$gf_line" || gf_fail="$gf_fail [frontmatter lacks: $gf_line]"
   done
   gf_desc=$(awk '/^description:/ { sub(/^description:[ \t]*/, ""); print; exit }' "$gf")
@@ -3504,7 +3504,7 @@ else
   [ -n "$gf_rule" ] && [ -n "$gf_proc" ] && [ "$gf_rule" -lt "$gf_proc" ] \
     || gf_fail="$gf_fail [the test-author rule does not come before ## Procedure]"
 fi
-if [ -z "$gf_fail" ]; then passt "goldfish-agent (sonnet, read-only, no Agent; reads spec and design only, ignores all but the slug; TESTABLE/UNCLEAR rows, terms, assumptions, two verdicts)"
+if [ -z "$gf_fail" ]; then passt "goldfish-agent (opus, read-only, no Agent; reads spec and design only, ignores all but the slug; TESTABLE/UNCLEAR rows, terms, assumptions, two verdicts)"
 else failc "goldfish-agent" "$gf_fail"; fi
 
 # 95. spec-goldfish-step: /shipkit:spec has the main session start the goldfish after design.md and
@@ -4024,7 +4024,7 @@ else failc "test-command" "$tc_fail"; fi
 # gate-as-software/REQ-12 gate-as-software/REQ-13 gate-as-software/REQ-14 gate-as-software/REQ-15
 # gate-as-software/REQ-16 gate-as-software/REQ-17 gate-as-software/REQ-18 gate-as-software/REQ-19
 # gate-as-software/REQ-20 gate-as-software/REQ-21 gate-as-software/REQ-22 gate-as-software/REQ-23
-# tests-worth-having/REQ-43 sixth-run/REQ-12
+# tests-worth-having/REQ-43 sixth-run/REQ-12 honest-evidence/REQ-34 honest-evidence/REQ-35
 SK="$WORK/sck"; mkdir -p "$SK/base" "$SK/tmp" "$SK/tmp-h" "$SK/bin"
 (cd "$SK/base" && bash "$COPY/evals/reviewer/all-met/fixture.sh" >/dev/null 2>&1)
 printf '#!/bin/sh\necho called >> "%s"\n' "$SK/claude.log" > "$SK/bin/claude"; chmod +x "$SK/bin/claude"
@@ -4046,12 +4046,25 @@ case "$sk_dir" in "$SK/tmp"/shipkit-ship.??????) ;; *) sk_fail="$sk_fail [a: the
 case "$(sed -n 1p "$sk_ev" 2>/dev/null)" in "shipkit ship-check: refunds at "*" against "*) ;; *) sk_fail="$sk_fail [a: evidence.md's first line: $(sed -n 1p "$sk_ev" 2>/dev/null)]";; esac
 grep -qF '`sh <plugin root>/scripts/spec-check.sh . refunds --as-shipped` → exit 0' "$sk_ev" 2>/dev/null || sk_fail="$sk_fail [a: step 1's command and exit status are not in its block]"
 grep -q '^evidence: EVIDENCE refunds tested=2 waived=1 uncited=0$' "$sk_ev" 2>/dev/null || sk_fail="$sk_fail [a: step 1 has no evidence: line with spec-check's EVIDENCE line]"
+grep -qx '> Evidence: 2 of 3 requirements have a cited test; 1 read only.' "$sk_ev" 2>/dev/null || sk_fail="$sk_fail [a: step 1 has no > Evidence: line made from the EVIDENCE line]"
+grep -q 'reading alone' "$sk_ev" 2>/dev/null && sk_fail="$sk_fail [a: the reading-alone sentence with two requirements tested]"
 grep -q '^Requirements changed on this branch:$' "$sk_ev" 2>/dev/null && grep -q '^spec-diff: ' "$sk_ev" 2>/dev/null || sk_fail="$sk_fail [a: step 1 does not carry spec-diff's output]"
 grep -qF '`python3 -m unittest discover -s tests` → exit 0' "$sk_ev" 2>/dev/null || sk_fail="$sk_fail [a: step 2's command and exit status are not in its block]"
 grep -q 'no migration in the diff' "$sk_ev" 2>/dev/null || sk_fail="$sk_fail [a: step 5 does not say there is no migration]"
 [ "$(grep -c '^result: PASS — ' "$sk_ev" 2>/dev/null)" = 6 ] || sk_fail="$sk_fail [a: $(grep -c '^result: PASS — ' "$sk_ev" 2>/dev/null) result: PASS lines, want 6]"
 [ "$(sed -n '$p' "$sk_ev" 2>/dev/null)" = "Not run, a suggestion: sh \"<plugin root>/scripts/red-check.sh\" . refunds base --test '$SK_T'" ] \
   || sk_fail="$sk_fail [a: evidence.md does not end with the red-check.sh command and the test command given: $(sed -n '$p' "$sk_ev" 2>/dev/null)]"
+# a2. every requirement waived: the > Evidence: line says 0 of 3, with the sentence the user is
+# told (the report's line and the reply came from the model until 2026-12-09, and a run wrote
+# spec-check's EVIDENCE line into the report's line)
+cp -R "$SK/base" "$SK/a2"
+sed -e 's/^  amount and return the gateway.s refund number\.$/& [untested: smoke fixture, every requirement waived]/' \
+    -e 's/^  raise `RefundRejected` and shall not call the gateway\.$/& [untested: smoke fixture, every requirement waived]/' \
+    "$SK/a2/.shipkit/specs/refunds/spec.md" > "$SK/a2.spec" && cp "$SK/a2.spec" "$SK/a2/.shipkit/specs/refunds/spec.md"
+sk_commit "$SK/a2" "waive every requirement"; sk_run "$SK/a2" refunds base --test "$SK_T"
+grep -qx '> Evidence: 0 of 3 requirements have a cited test; 3 read only.' "$sk_ev" 2>/dev/null \
+  && grep -qx 'The result rests on reading alone: no requirement has a test.' "$sk_ev" 2>/dev/null \
+  || sk_fail="$sk_fail [a2: every requirement waived: $(grep -E '^(evidence|> Evidence|The result)' "$sk_ev" 2>/dev/null | tr '\n' '|')]"
 # b. one task unticked: step 3 fails and names the line; exit 1
 cp -R "$SK/base" "$SK/b"
 sed 's/^- \[x\] \*\*T3\*\*/- [ ] **T3**/' "$SK/b/.shipkit/specs/refunds/tasks.md" > "$SK/b.tasks" && cp "$SK/b.tasks" "$SK/b/.shipkit/specs/refunds/tasks.md"
@@ -4843,8 +4856,10 @@ else failc "grader-both-ways" "$gc_fail"; fi
 # 118. reviewer-trees: every tree the reviewer is graded on is built here and read, so a case
 # says what its answer key says. Sprint 32 grows the shared fixture (evals/lib/review-fixture.sh)
 # from four variants to fourteen. The four old cases have release runs behind them, so each of
-# their trees must be, file for file and commit for commit, the tree the script at 9e061ca
-# built. Each new case comes from a miss a real run showed, and its tree is read for what makes
+# their trees must be, file for file and commit for commit, the tree the script at 8b7c10b
+# built. Re-pinned on 2026-12-09 from 9e061ca, the spec's base, to 8b7c10b, where the
+# refunds feature's REQ-1 test also proves the amount: release runs before that date read the
+# old trees (misses-to-checks/design.md). Each new case comes from a miss a real run showed, and its tree is read for what makes
 # it that miss. helper-only (field-notes-5.2.md, section 9): the test that cites REQ-2 passes
 # and calls a helper that refund never calls, so spec-check.sh is satisfied and the behaviour
 # is not there. The two held-out cases are the same misses on another feature, a notes export,
@@ -4870,18 +4885,18 @@ rt_build() {  # rt_build <dir> <fixture script> [argument] → the tree the scri
 rt_test() { (cd "$1" && python3 -m unittest discover -s tests > "$1.test" 2>&1); echo $?; }  # the test command's exit status
 rt_cited() { awk -v c="# $2" 'index($0, c) { on = 1; next } on && /^[[:space:]]*$/ { exit } on' "$1"; }  # the test under a citation
 # a. the four old cases: the same files, the same commits, the same diff from base
-git -C "$ROOT" show 9e061ca:plugins/shipkit/evals/lib/review-fixture.sh > "$RT/old/lib/review-fixture.sh" 2>/dev/null || rt_fail="$rt_fail [git show 9e061ca failed]"
+git -C "$ROOT" show 8b7c10b:plugins/shipkit/evals/lib/review-fixture.sh > "$RT/old/lib/review-fixture.sh" 2>/dev/null || rt_fail="$rt_fail [git show 8b7c10b failed]"
 cp -R "$COPY/evals/fixtures/sample-app" "$RT/old/fixtures/sample-app"
 for rt_pair in all-met:complete missing-req:missing rejected-alternative:rejected decision-unbuilt:unbuilt; do
   rt_c=${rt_pair%%:*}; rt_v=${rt_pair#*:}
   rt_build "$RT/new-$rt_c" "$COPY/evals/reviewer/$rt_c/fixture.sh"
   rt_build "$RT/old-$rt_c" "$RT/old/lib/review-fixture.sh" "$rt_v"
   diff -r -x .git "$RT/old-$rt_c" "$RT/new-$rt_c" > "$RT/diff.out" 2>&1 \
-    || rt_fail="$rt_fail [$rt_c: its tree is not the one built at 9e061ca: $(head -3 "$RT/diff.out" | tr '\n' '|' | cut -c1-200)]"
+    || rt_fail="$rt_fail [$rt_c: its tree is not the one built at 8b7c10b: $(head -3 "$RT/diff.out" | tr '\n' '|' | cut -c1-200)]"
   [ "$(git -C "$RT/old-$rt_c" log --format=%s 2>&1 | tr '\n' '|')" = "$(git -C "$RT/new-$rt_c" log --format=%s 2>&1 | tr '\n' '|')" ] \
-    || rt_fail="$rt_fail [$rt_c: its commits are not those built at 9e061ca: $(git -C "$RT/new-$rt_c" log --format=%s 2>&1 | tr '\n' '|' | cut -c1-120)]"
+    || rt_fail="$rt_fail [$rt_c: its commits are not those built at 8b7c10b: $(git -C "$RT/new-$rt_c" log --format=%s 2>&1 | tr '\n' '|' | cut -c1-120)]"
   [ "$(git -C "$RT/old-$rt_c" diff base...HEAD 2>&1 | grep -v '^index ')" = "$(git -C "$RT/new-$rt_c" diff base...HEAD 2>&1 | grep -v '^index ')" ] \
-    || rt_fail="$rt_fail [$rt_c: its diff from base is not the one built at 9e061ca]"
+    || rt_fail="$rt_fail [$rt_c: its diff from base is not the one built at 8b7c10b]"
 done
 # b. helper-only
 rt_build "$RT/helper" "$COPY/evals/reviewer/helper-only/fixture.sh"
@@ -5044,7 +5059,7 @@ rt_build "$RT/check" "$COPY/evals/reviewer/check-triggered/fixture.sh"
 sh "$COPY/scripts/checks-match.sh" "$RT/check" base 2>&1 | grep -q '^TRIGGERED C1: ' || rt_fail="$rt_fail [check-triggered: checks-match.sh . base does not print TRIGGERED C1]"
 git -C "$RT/check" show base:.shipkit/checks.md 2>/dev/null | grep -q 'idempotency key' && grep -q 'gateway\.refund(order\["customer"\], amount_cents)$' "$RT/check/app/refunds.py" 2>/dev/null \
   || rt_fail="$rt_fail [check-triggered: the check asks for an idempotency key, and refund must call the gateway with two arguments]"
-if [ -z "$rt_fail" ]; then pass "reviewer-trees (the four old cases' trees are, file for file and commit for commit, what the fixture at 9e061ca built; helper-only: the test citing REQ-2 passes on a helper that refund never calls, and spec-check.sh is satisfied; skipped-test, comment-cite, weakened-req and waiver-added are what spec-check.sh and spec-diff.sh say they are; held out, on notes-export with no word of refunds: the helper-only and the skipped-test miss on REQ-1; second-round and stale-met are another case's tree with one earlier report, untracked; check-triggered is all-met's tree with a check in the base commit that the diff triggers and breaks)"
+if [ -z "$rt_fail" ]; then pass "reviewer-trees (the four old cases' trees are, file for file and commit for commit, what the fixture at 8b7c10b built; helper-only: the test citing REQ-2 passes on a helper that refund never calls, and spec-check.sh is satisfied; skipped-test, comment-cite, weakened-req and waiver-added are what spec-check.sh and spec-diff.sh say they are; held out, on notes-export with no word of refunds: the helper-only and the skipped-test miss on REQ-1; second-round and stale-met are another case's tree with one earlier report, untracked; check-triggered is all-met's tree with a check in the base commit that the diff triggers and breaks)"
 else failc "reviewer-trees" "$rt_fail"; fi
 
 # 119. checks-match: a past miss is asked about when a diff touches the same ground.

@@ -148,6 +148,10 @@ block 1 "Spec check, as shipped" "\`sh <plugin root>/scripts/spec-check.sh . $SL
   "$S/spec-check.out" "(no output)" "$r" "exit $rc"
 ev_line=$(grep '^EVIDENCE ' "$S/spec-check.out" 2>/dev/null | sed -n 1p)
 sh "$HERE/spec-diff.sh" . "$SLUG" "$BASE" > "$S/spec-diff.out" 2>&1
+# The numbers of the report's > Evidence: line, written after the last block.
+ev_t=$(printf '%s\n' "$ev_line" | sed -n 's/.* tested=\([0-9]*\).*/\1/p')
+ev_w=$(printf '%s\n' "$ev_line" | sed -n 's/.* waived=\([0-9]*\).*/\1/p')
+ev_u=$(printf '%s\n' "$ev_line" | sed -n 's/.* uncited=\([0-9]*\).*/\1/p')
 { printf 'evidence: %s\n' "${ev_line:-none printed}"
   echo "Requirements changed on this branch:"
   if [ -s "$S/spec-diff.out" ]; then cat "$S/spec-diff.out"; else echo "none"; fi
@@ -233,6 +237,17 @@ if [ "$n" -gt 0 ]; then r=FAIL; why="$n decision(s) fired; the first: $(grep '^F
 else r=PASS; why="no FIRED line"; fi
 block 8 "Decisions fired" "\`sh <plugin root>/scripts/decision-check.sh . --run\` → exit $rc" \
   "$S/decisions.out" "(no output)" "$r" "$why"
+
+# --- not a step: the report's > Evidence: line --------------------------------------------
+# Written here, not by the model that copies it: tested of tested + waived + uncited, and waived
+# read only, with the sentence the user is told when nothing is tested. It sits under a heading
+# of its own after the blocks, so every block is still pasted whole.
+if [ -n "$ev_t" ] && [ -n "$ev_w" ] && [ -n "$ev_u" ]; then
+  { printf '\n## For the report\n\n'
+    printf '> Evidence: %s of %s requirements have a cited test; %s read only.\n' "$ev_t" "$((ev_t + ev_w + ev_u))" "$ev_w"
+    if [ "$ev_t" -eq 0 ]; then echo "The result rests on reading alone: no requirement has a test."; fi
+  } >> "$EV"
+fi
 
 # --- not a step: the red-check.sh command, named and not run ------------------------------
 # One line after the last block. It starts with neither "### " nor "result:", so the blocks

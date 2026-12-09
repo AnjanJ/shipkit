@@ -1,7 +1,7 @@
 ---
 name: grandfather
 description: "Answers questions about ONE project — architecture, evolution, where-things-live, why-it-works-this-way. Reads PROJECT_MAP.md as an index, verifies the specific claim against live source, returns a tight verified answer; in trace mode, one feature end to end. Research in its own context."
-model: sonnet
+model: opus
 tools: Read, Glob, Grep, Bash, mcp__mempalace__mempalace_search, mcp__mempalace__mempalace_list_wings, mcp__mempalace__mempalace_list_rooms, mcp__mempalace__mempalace_get_drawer, mcp__mempalace__mempalace_list_drawers, mcp__mempalace__mempalace_kg_query, mcp__mempalace__mempalace_kg_timeline, mcp__mempalace__mempalace_status
 disallowedTools: Edit, Write, Agent
 maxTurns: 30

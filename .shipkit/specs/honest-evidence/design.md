@@ -309,3 +309,30 @@ lines", with one more item:
 
 The list of lines `spec-check.sh` prints gains `EVIDENCE`, `CITED-ELSEWHERE` and `SKIPPED-CITE`,
 named as information, not gaps.
+
+---
+
+## Decision: `ship-check.sh` writes the `> Evidence:` line and the reading-alone sentence   (→ REQ-34, REQ-35)
+
+**Context.** Until 2026-12-09 the model running `/shipkit:ship` turned step 1's `EVIDENCE refunds
+tested=0 waived=3 uncited=0` into the report's `> Evidence:` line, and, with `tested=0`, said the
+result rests on reading alone. On 2026-12-09 a smoke run's gate (check 29, every requirement
+waived) wrote `> Evidence: EVIDENCE refunds tested=0 … — 0 of 3 …` and never said "reading alone";
+the same case had passed the run before. 5.4.0 moved the gate's evidence to a script; this step
+was left with the model.
+
+**Alternatives.**
+1. Keep the model's transcription and sharpen the skill's wording.
+2. `ship-check.sh` writes both lines into `evidence.md`; the skill copies them.
+
+**Case for (2).** A line a script writes can't be miscounted or misworded, and check 107 can hold
+it without a model. The skill's job becomes copying, which its other blocks already do.
+
+**Case against (2).** `evidence.md` gains a section after the blocks (`## For the report`), and
+the reply's sentence still depends on the model saying it; check 29 keeps that part. The lines
+sit outside every block because a model that found them inside step 1's moved them to the
+report's head, and the block was no longer pasted whole (check 29, the same day).
+
+**Decision.** We chose (2), on the owner's word.
+**Falsifiability.** We would reverse this if a gate's report carried a `> Evidence:` line that
+differs from `evidence.md`'s, which would mean copying is no safer than counting.

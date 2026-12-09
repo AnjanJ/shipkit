@@ -1,7 +1,7 @@
 ---
 name: test-analyzer
 description: "Auto-diagnoses test failures by reading test files, source code, and fixtures. Use when tests fail and the cause isn't obvious."
-model: sonnet
+model: opus
 tools: Read, Glob, Grep, Bash
 disallowedTools: Edit, Write, Agent
 maxTurns: 20

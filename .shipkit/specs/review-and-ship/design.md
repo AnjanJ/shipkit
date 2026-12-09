@@ -44,6 +44,9 @@ passes on `sonnet` and fails on the session default in two of three runs, or if 
 
 ## Decision: The reviewer runs on `sonnet`   (→ REQ-2, REQ-6)
 
+> **Superseded on 2026-12-09** by the record that follows, on the owner's word. Neither of its
+> reversal conditions had fired. Kept as written, below, so the reasoning stays readable.
+
 Supersedes "The reviewer uses the session's model".
 
 **Context.** That record would pin a model if a single review cost more than $2 at list price.
@@ -72,6 +75,42 @@ a review than it did.
 **Falsifiability.** We would reverse this if a `/shipkit:escape` trace names a `MET` from a
 `sonnet` reviewer as the link that broke, or if a `reviewer` case passes on Opus and fails on
 `sonnet` in two of three runs.
+
+---
+
+## Decision: The reviewer runs on `opus` at `xhigh` effort   (→ REQ-2, REQ-6)
+
+Supersedes "The reviewer runs on `sonnet`".
+
+**Context.** On 2026-12-09 the owner said Opus 5.5 is the model for most work, at high to xhigh
+effort, always. The implementer is Opus at xhigh, so a `sonnet` reviewer is the weaker reader the
+first record worried about: one that waves through what it cannot follow. Claude Code's
+subagent docs (`code.claude.com/docs/en/sub-agents`, read 2026-12-09) say an agent's `model`
+field comes before `CLAUDE_CODE_SUBAGENT_MODEL` unless `CLAUDE_CODE_SUBAGENT_MODEL_FORCE` is set,
+and that an `effort` field (`low` to `max`) sets the agent's effort; without one, an agent on a
+model other than the session's does not take the session's level.
+
+**Alternatives.**
+1. Keep `model: sonnet`.
+2. `model: opus`, effort left to the session.
+3. `model: opus` and `effort: xhigh`.
+
+**Case for (3).** The gate is read by a model as strong as the one that wrote the code, at the
+effort the owner works at. Pinning the effort too keeps the result from depending on the session,
+the reason the `sonnet` record gave for pinning a model: under (2) a session on `sonnet` would
+start an Opus reviewer at Opus's default effort.
+
+**Case against (3).** Cost. The 55 Opus reviews of October came to $112.34 at list price, against
+$65.29 on `sonnet` for the same tokens, and xhigh thinks longer than they did. The evals graded
+the reviewer on `sonnet` until now (`EVALS_MODEL` sets the session, and the agent's own field
+outranks it), so no `reviewer` case has a result on Opus yet. The docs don't say whether a plugin
+agent's `effort` field is honoured; they list the fields plugin agents ignore, and `effort` is not
+among them.
+
+**Decision.** We chose (3).
+**Falsifiability.** We would reverse this if a `reviewer` case that passes on `sonnet` fails on
+Opus at xhigh in two of three runs, or if the owner sets a cost ceiling per review that Opus
+reviews pass.
 
 ---
 

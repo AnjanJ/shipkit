@@ -1,7 +1,7 @@
 ---
 name: eve
 description: "Answers portfolio-level questions across ALL your projects — 'which apps use Phoenix LiveView?', 'where do I handle Stripe?'. Reads the project registry and each project's PROJECT_MAP.md, verifies against the relevant repo, returns a cross-project answer."
-model: sonnet
+model: opus
 tools: Read, Glob, Grep, Bash, mcp__mempalace__mempalace_search, mcp__mempalace__mempalace_list_wings, mcp__mempalace__mempalace_list_rooms, mcp__mempalace__mempalace_get_drawer, mcp__mempalace__mempalace_list_drawers, mcp__mempalace__mempalace_kg_query, mcp__mempalace__mempalace_kg_timeline, mcp__mempalace__mempalace_traverse, mcp__mempalace__mempalace_status
 disallowedTools: Edit, Write, Agent
 maxTurns: 35

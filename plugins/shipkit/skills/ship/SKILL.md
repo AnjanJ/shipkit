@@ -90,15 +90,15 @@ Notes on the steps:
 
 Write `.shipkit/releases/<YYYY-MM-DD>-<slug>.md` in the shape in @reference.md. Its **first
 line is exactly `READY` or `NOT READY`** — `READY` only if all eight steps are `PASS`. A
-`SKIPPED` step makes it `NOT READY`. Then the `> Evidence:` line, copied from step 1's
-`EVIDENCE` line, the table of eight results, the commit sha, and the evidence for every step:
+`SKIPPED` step makes it `NOT READY`. Then the `> Evidence:` line, copied whole from
+the one `evidence.md` holds, the table of eight results, the commit sha, and the evidence for every step:
 for steps 1, 2, 3, 5, 7 and 8, each block pasted whole from `evidence.md`. Then run `sh "<plugin
 root>/scripts/ship-check.sh" --clean <the scratch directory>`: the report holds its content.
 Writing the report and removing that directory are the only changes you make.
 
 Then tell the user, in a few lines: the first line of the report, the evidence line, each step
-that did not pass and what would fix it, and where the report is. When the `EVIDENCE` line
-reads `tested=0`, say plainly that the result rests on reading alone: no requirement has a test. If the capture from before step 1 holds an
+that did not pass and what would fix it, and where the report is. When `evidence.md`
+holds the sentence "The result rests on reading alone: no requirement has a test.", say it in those words. If the capture from before step 1 holds an
 untracked report for this slug with an earlier date, say that the new report supersedes it, by
 its path, and leave it: deleting it, or keeping it out of the commit, is the user's call.
 
