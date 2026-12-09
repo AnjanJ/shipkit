@@ -328,8 +328,10 @@ was left with the model.
 **Case for (2).** A line a script writes can't be miscounted or misworded, and check 107 can hold
 it without a model. The skill's job becomes copying, which its other blocks already do.
 
-**Case against (2).** `evidence.md`'s step-1 block gains two lines, and the reply's sentence still
-depends on the model saying it; check 29 keeps that part.
+**Case against (2).** `evidence.md` gains a section after the blocks (`## For the report`), and
+the reply's sentence still depends on the model saying it; check 29 keeps that part. The lines
+sit outside every block because a model that found them inside step 1's moved them to the
+report's head, and the block was no longer pasted whole (check 29, the same day).
 
 **Decision.** We chose (2), on the owner's word.
 **Falsifiability.** We would reverse this if a gate's report carried a `> Evidence:` line that
